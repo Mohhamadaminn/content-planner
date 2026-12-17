@@ -1,3 +1,4 @@
 Django>=5.2,<5.3
 djangorestframework
 psycopg2-binary
+djangorestframework-simplejwt>=5.5,<5.6
