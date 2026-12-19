@@ -1,0 +1,40 @@
+:root {
+  /* Surfaces */
+  --color-bg: #f3ebda;
+  --color-surface: #fbf6ec;
+  --color-surface-raised: #ffffff;
+  --color-border: #efe6d3;
+
+  /* Text */
+  --color-text: #1f2a44;
+  --color-text-muted: #2b3550;
+
+  /* Accent */
+  --color-accent: #f2b31b;
+  --color-on-accent: #1f2a44;
+
+  /* Pastel palette */
+  --pastel-lavender: #e8e4ff;
+  --pastel-peach: #ffe3d3;
+  --pastel-sky: #d8eef9;
+  --pastel-mint: #ddf3e4;
+  --pastel-butter: #fff1c2;
+  --pastel-pink: #fadceb;
+
+  /* Strong status colors */
+  --status-planning: #6c5ce7;
+  --status-scripting: #2a7fb0;
+  --status-production: #c4512f;
+  --status-editing: #b8407e;
+  --status-ready: #238657;
+  --status-published: #a87400;
+
+  /* Shape */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+
+  /* Type */
+  --font-sans: "Vazirmatn", system-ui, sans-serif;
+}
