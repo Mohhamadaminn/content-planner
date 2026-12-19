@@ -14,6 +14,21 @@ services:
     depends_on:
       - db
 
+  frontend:
+    build:
+      context: ./frontend
+    user: "${UID}:${GID}"
+    container_name: react_frontend
+    command: npm run dev
+    volumes:
+      - ./frontend:/app
+      # Keep the dependencies installed in the image; renew with `up --build -V`.
+      - /app/node_modules
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+
   db:
     image: postgres:17-alpine
     container_name: postgres_db
