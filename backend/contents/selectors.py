@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Q
+from django.db.models import Case, F, Q, When
 from django.utils import timezone
 
 from .models import Content, ContentStatusHistory, MediaLink
@@ -31,6 +31,25 @@ def board_contents(user):
         columns[card.status].append(card)
     columns[Content.Status.PUBLISHED].sort(key=lambda card: card.published_at, reverse=True)
     return columns
+
+
+def calendar_contents(user, start, end):
+    """Contents whose calendar time is in [start, end), oldest first.
+
+    The calendar time is the real publish time of a published content and the
+    planned time (publish_at) of every other one. Contents without a time are
+    not on the calendar.
+    """
+    calendar_at = Case(
+        When(status=Content.Status.PUBLISHED, then=F("published_at")),
+        default=F("publish_at"),
+    )
+    return (
+        contents_for(user)
+        .annotate(calendar_at=calendar_at)
+        .filter(calendar_at__gte=start, calendar_at__lt=end)
+        .order_by("calendar_at", "id")
+    )
 
 
 def history_for(content):

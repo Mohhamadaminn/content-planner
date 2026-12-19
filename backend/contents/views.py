@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django.http import Http404
+from django.utils.dateparse import parse_datetime
 from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -12,8 +15,16 @@ from ideas.selectors import ideas_for
 
 from . import services
 from .models import Content
-from .selectors import BOARD_PUBLISHED_DAYS, board_contents, contents_for, history_for, media_for
+from .selectors import (
+    BOARD_PUBLISHED_DAYS,
+    board_contents,
+    calendar_contents,
+    contents_for,
+    history_for,
+    media_for,
+)
 from .serializers import (
+    CalendarItemSerializer,
     ContentCardSerializer,
     ContentSerializer,
     ContentStatusHistorySerializer,
@@ -21,6 +32,29 @@ from .serializers import (
     MediaLinkSerializer,
     MoveSerializer,
 )
+
+
+CALENDAR_MAX_RANGE = timedelta(days=93)
+
+
+def parse_calendar_bound(params, name):
+    """An ISO 8601 datetime with an explicit offset, for example 2026-12-21T20:30:00Z.
+
+    The day boundaries belong to the client (the user's own timezone), so a
+    value without an offset is refused instead of being guessed.
+    """
+    raw = params.get(name)
+    if not raw:
+        raise ValidationError({name: "This query parameter is required."})
+    try:
+        value = parse_datetime(raw)
+    except ValueError:
+        value = None
+    if value is None or value.tzinfo is None:
+        raise ValidationError(
+            {name: "Use an ISO 8601 datetime with an offset, like 2026-12-21T20:30:00Z."}
+        )
+    return value
 
 
 class ContentViewSet(ModelViewSet):
@@ -66,6 +100,19 @@ class ContentViewSet(ModelViewSet):
                 ],
             }
         )
+
+    @action(detail=False, methods=["get"])
+    def calendar(self, request):
+        start = parse_calendar_bound(request.query_params, "from")
+        end = parse_calendar_bound(request.query_params, "to")
+        if end <= start:
+            raise ValidationError({"to": "Must be after from."})
+        if end - start > CALENDAR_MAX_RANGE:
+            raise ValidationError(
+                {"to": f"The range cannot be longer than {CALENDAR_MAX_RANGE.days} days."}
+            )
+        items = calendar_contents(request.user, start, end)
+        return Response(CalendarItemSerializer(items, many=True).data)
 
     @action(detail=True, methods=["post"])
     def move(self, request, pk=None):
