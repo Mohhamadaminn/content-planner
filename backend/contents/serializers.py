@@ -73,6 +73,14 @@ class ContentCardSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class CalendarItemSerializer(ContentCardSerializer):
+    calendar_at = serializers.DateTimeField(read_only=True)
+
+    class Meta(ContentCardSerializer.Meta):
+        fields = (*ContentCardSerializer.Meta.fields, "calendar_at")
+        read_only_fields = fields
+
+
 class MoveSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Content.Status.choices)
     position = serializers.IntegerField(min_value=0, required=False)
