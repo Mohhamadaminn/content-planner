@@ -24,6 +24,8 @@ services:
     user: "${UID}:${GID}"
     container_name: react_frontend
     command: npm run dev
+    environment:
+      VITE_PROXY_TARGET: http://backend:8000
     volumes:
       - ./frontend:/app
       # Keep the dependencies installed in the image; renew with `up --build -V`.
