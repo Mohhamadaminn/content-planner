@@ -1,0 +1,55 @@
+export type ContentStatus = "Planning" | "Scripting" | "Production" | "Editing" | "Ready" | "Published";
+export type ContentType = "Reel" | "Carousel" | "Post" | "Story" | "Other";
+export type IdeaStatus = "Raw" | "UnderReview" | "Approved";
+
+/** Lets the UI show a pillar even after it was deleted. */
+export interface PillarSummary {
+  id: number;
+  title: string;
+  color: string;
+  is_deleted: boolean;
+}
+
+export interface Pillar {
+  id: number;
+  title: string;
+  description: string;
+  color: string;
+  order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContentCard {
+  id: number;
+  title: string;
+  content_type: ContentType;
+  status: ContentStatus;
+  position: number;
+  content_pillar: number;
+  content_pillar_detail: PillarSummary;
+  publish_at: string | null;
+  published_at: string | null;
+}
+
+export interface CalendarItem extends ContentCard {
+  /** published_at for a published content, publish_at for every other one. */
+  calendar_at: string;
+}
+
+export interface BoardColumn {
+  status: ContentStatus;
+  contents: ContentCard[];
+}
+
+export interface BoardResponse {
+  published_window_days: number;
+  columns: BoardColumn[];
+}
+
+export interface Page<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
