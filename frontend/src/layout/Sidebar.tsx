@@ -1,0 +1,47 @@
+import { useAuth } from "../auth/useAuth";
+import { BrandMark } from "../components/BrandMark";
+import { LogoutIcon } from "../components/icons";
+import { NavItem } from "./NavItem";
+import { ACCOUNT_NAV, MAIN_NAV } from "./navItems";
+
+export function Sidebar() {
+  const { logout } = useAuth();
+
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-brand">
+        <BrandMark />
+        <span>نام برنامه</span>
+      </div>
+
+      <nav className="nav-group" aria-label="منوی اصلی">
+        <p className="nav-heading" aria-hidden="true">
+          منوی اصلی
+        </p>
+        {MAIN_NAV.map((entry) => (
+          <NavItem key={entry.key} entry={entry} />
+        ))}
+      </nav>
+
+      <nav className="nav-group" aria-label="حساب">
+        <p className="nav-heading" aria-hidden="true">
+          حساب
+        </p>
+        {ACCOUNT_NAV.map((entry) => (
+          <NavItem key={entry.key} entry={entry} />
+        ))}
+        <button type="button" className="nav-item" onClick={() => void logout()}>
+          <LogoutIcon />
+          <span className="nav-label">خروج</span>
+        </button>
+      </nav>
+
+      <div className="idea-promo">
+        <p>ایده‌ای به ذهنت رسید؟</p>
+        <button type="button" className="button button-primary" disabled title="به‌زودی">
+          ثبت ایده
+        </button>
+      </div>
+    </aside>
+  );
+}

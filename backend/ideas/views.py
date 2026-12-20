@@ -1,6 +1,8 @@
+from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.viewsets import ModelViewSet
 
+from .models import Idea
 from .selectors import ideas_for, pillars_for
 from .serializers import ContentPillarSerializer, IdeaSerializer
 
@@ -29,4 +31,12 @@ class IdeaViewSet(OwnedSoftDeleteViewSet):
     pagination_class = IdeaPagination
 
     def get_queryset(self):
-        return ideas_for(self.request.user)
+        ideas = ideas_for(self.request.user)
+        if self.action != "list":
+            return ideas
+        params = self.request.query_params
+        if "status" in params:
+            if params["status"] not in Idea.Status.values:
+                raise ValidationError({"status": "Unknown status."})
+            ideas = ideas.filter(status=params["status"])
+        return ideas

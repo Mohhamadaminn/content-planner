@@ -8,6 +8,8 @@ import "@fontsource/vazirmatn/latin-400.css";
 import "@fontsource/vazirmatn/latin-700.css";
 import "./styles/tokens.css";
 import "./styles/global.css";
+import "./styles/layout.css";
+import "./styles/dashboard.css";
 import App from "./App";
 
 const rootElement = document.getElementById("root");
