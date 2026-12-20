@@ -1,8 +1,11 @@
+import { RouterProvider } from "react-router/dom";
+import { AuthProvider } from "./auth/AuthProvider";
+import { router } from "./router";
+
 export default function App() {
   return (
-    <main className="scaffold">
-      <h1>برنامه‌ریز محتوا</h1>
-      <p>اسکلت فرانت آماده است.</p>
-    </main>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   );
 }
