@@ -15,6 +15,10 @@ services:
       - db
 
   frontend:
+    # Opt-in (`docker compose --profile frontend up`): the Node image comes from
+    # Docker Hub, which is not reachable from every network. Run `npm run dev`
+    # in frontend/ otherwise.
+    profiles: ["frontend"]
     build:
       context: ./frontend
     user: "${UID}:${GID}"
