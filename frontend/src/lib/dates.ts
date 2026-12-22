@@ -37,6 +37,11 @@ const timeFormat = new Intl.DateTimeFormat("fa-IR", {
   hourCycle: "h23",
 });
 
+const monthDayFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  day: "numeric",
+  month: "long",
+});
+
 export function formatDate(date: Date): string {
   return dateFormat.format(date);
 }
@@ -44,4 +49,12 @@ export function formatDate(date: Date): string {
 export function formatTime(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? "" : timeFormat.format(date);
+}
+
+/** "امروز ۱۹:۰۰" for a time of the current day, otherwise the Persian day and month. */
+export function formatCardDate(iso: string, now: Date): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  if (isWithin(iso, dayRange(now))) return `امروز ${formatTime(iso)}`;
+  return monthDayFormat.format(date);
 }

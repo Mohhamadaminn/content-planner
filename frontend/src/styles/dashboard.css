@@ -74,6 +74,17 @@
   outline-offset: 2px;
 }
 
+.panel-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--status-planning);
+}
+
+.panel-link:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 .link-disabled {
   font-size: 14px;
   font-weight: 600;

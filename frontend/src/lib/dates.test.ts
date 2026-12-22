@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayRange, formatDate, formatTime, isWithin, weekRange } from "./dates";
+import { dayRange, formatCardDate, formatDate, formatTime, isWithin, weekRange } from "./dates";
 
 // 19 December 2026 is a Saturday (28 Azar 1405).
 const SATURDAY = new Date(2026, 11, 19, 8, 0);
@@ -67,5 +67,22 @@ describe("formatting", () => {
 
   it("returns an empty string for an invalid time", () => {
     expect(formatTime("nope")).toBe("");
+  });
+});
+
+describe("formatCardDate", () => {
+  const now = new Date(2026, 11, 19, 8, 0);
+
+  it("shows the time for the current day", () => {
+    expect(formatCardDate(new Date(2026, 11, 19, 19, 0).toISOString(), now)).toBe("امروز ۱۹:۰۰");
+  });
+
+  it("shows the Persian day and month for other days", () => {
+    expect(formatCardDate(new Date(2026, 11, 22, 19, 0).toISOString(), now)).toBe("۱ دی");
+    expect(formatCardDate(new Date(2026, 11, 18, 23, 59).toISOString(), now)).toBe("۲۷ آذر");
+  });
+
+  it("returns an empty string for an invalid date", () => {
+    expect(formatCardDate("nope", now)).toBe("");
   });
 });

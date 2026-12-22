@@ -24,8 +24,8 @@ from .selectors import (
     media_for,
 )
 from .serializers import (
+    BoardCardSerializer,
     CalendarItemSerializer,
-    ContentCardSerializer,
     ContentSerializer,
     ContentStatusHistorySerializer,
     ConvertIdeaSerializer,
@@ -94,7 +94,7 @@ class ContentViewSet(ModelViewSet):
                 "columns": [
                     {
                         "status": column_status,
-                        "contents": ContentCardSerializer(cards, many=True).data,
+                        "contents": BoardCardSerializer(cards, many=True).data,
                     }
                     for column_status, cards in columns.items()
                 ],

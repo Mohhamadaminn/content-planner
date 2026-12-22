@@ -20,7 +20,7 @@ export interface NavEntry {
 
 export const MAIN_NAV: NavEntry[] = [
   { key: "dashboard", label: "داشبورد", icon: HomeIcon, to: "/" },
-  { key: "board", label: "برد تولید", icon: BoardIcon },
+  { key: "board", label: "برد تولید", icon: BoardIcon, to: "/board" },
   { key: "ideas", label: "ایده‌ها", icon: BulbIcon },
   { key: "calendar", label: "تقویم", icon: CalendarIcon },
   { key: "pillars", label: "دسته‌بندی‌ها", icon: FolderIcon },

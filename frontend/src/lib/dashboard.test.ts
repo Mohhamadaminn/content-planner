@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { BoardResponse, CalendarItem, ContentCard, ContentStatus } from "../api/types";
+import type { BoardCard, BoardResponse, CalendarItem, ContentStatus } from "../api/types";
 import { boardStats, todayItems, weekPlan } from "./dashboard";
 import { dayRange, weekRange } from "./dates";
 
 const PILLAR = { id: 1, title: "P", color: "", is_deleted: false };
 
-function card(id: number, status: ContentStatus): ContentCard {
+function card(id: number, status: ContentStatus): BoardCard {
   return {
     id,
     title: `c${id}`,
@@ -16,6 +16,7 @@ function card(id: number, status: ContentStatus): ContentCard {
     content_pillar_detail: PILLAR,
     publish_at: null,
     published_at: null,
+    media_count: 0,
   };
 }
 

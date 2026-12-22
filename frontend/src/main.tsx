@@ -10,6 +10,7 @@ import "./styles/tokens.css";
 import "./styles/global.css";
 import "./styles/layout.css";
 import "./styles/dashboard.css";
+import "./styles/board.css";
 import App from "./App";
 
 const rootElement = document.getElementById("root");
