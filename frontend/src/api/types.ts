@@ -32,6 +32,10 @@ export interface ContentCard {
   published_at: string | null;
 }
 
+export interface BoardCard extends ContentCard {
+  media_count: number;
+}
+
 export interface CalendarItem extends ContentCard {
   /** published_at for a published content, publish_at for every other one. */
   calendar_at: string;
@@ -39,7 +43,7 @@ export interface CalendarItem extends ContentCard {
 
 export interface BoardColumn {
   status: ContentStatus;
-  contents: ContentCard[];
+  contents: BoardCard[];
 }
 
 export interface BoardResponse {

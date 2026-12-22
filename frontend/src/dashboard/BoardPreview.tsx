@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import type { BoardResponse, ContentCard, ContentStatus } from "../api/types";
 import { formatNumber } from "../lib/format";
 import { statusLabel } from "../lib/labels";
@@ -48,9 +49,9 @@ export function BoardPreview({ board, onRetry }: { board: Resource<BoardResponse
     <section className="panel" aria-labelledby="board-preview-title">
       <div className="panel-header">
         <h2 id="board-preview-title">برد تولید</h2>
-        <span className="link-disabled" title="به‌زودی">
+        <Link to="/board" className="panel-link">
           مشاهده‌ی کامل
-        </span>
+        </Link>
       </div>
       {board.status === "loading" && <SectionLoading />}
       {board.status === "error" && <SectionError onRetry={onRetry} />}

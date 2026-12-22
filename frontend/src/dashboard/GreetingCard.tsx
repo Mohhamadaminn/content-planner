@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { Avatar } from "../components/Avatar";
 import { firstName, formatNumber } from "../lib/format";
 import type { WeekPlan } from "../lib/dashboard";
@@ -30,9 +31,9 @@ export function GreetingCard({
         <h2>{first ? `سلام، ${first}` : "سلام"}</h2>
         <p>{summary(plan, reviewIdeas)}</p>
         <div className="greeting-actions">
-          <button type="button" className="button button-dark" disabled title="به‌زودی">
+          <Link to="/board" className="button button-dark">
             رفتن به برد
-          </button>
+          </Link>
           {plan.status === "ready" && (
             <span className="pill">{formatNumber(plan.data.untilWeekEnd)} انتشار تا آخر هفته</span>
           )}

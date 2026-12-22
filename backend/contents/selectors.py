@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Case, F, Q, When
+from django.db.models import Case, Count, F, Q, When
 from django.utils import timezone
 
 from .models import Content, ContentStatusHistory, MediaLink
@@ -26,6 +26,7 @@ def board_contents(user):
         Q(status__in=Content.POSITIONED_STATUSES)
         | Q(status=Content.Status.PUBLISHED, published_at__gte=cutoff)
     )
+    cards = cards.annotate(media_count=Count("media"))
     columns = {status: [] for status in Content.Status.values}
     for card in cards.order_by("position", "id"):
         columns[card.status].append(card)

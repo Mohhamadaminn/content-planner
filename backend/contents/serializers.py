@@ -81,6 +81,14 @@ class CalendarItemSerializer(ContentCardSerializer):
         read_only_fields = fields
 
 
+class BoardCardSerializer(ContentCardSerializer):
+    media_count = serializers.IntegerField(read_only=True)
+
+    class Meta(ContentCardSerializer.Meta):
+        fields = (*ContentCardSerializer.Meta.fields, "media_count")
+        read_only_fields = fields
+
+
 class MoveSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Content.Status.choices)
     position = serializers.IntegerField(min_value=0, required=False)
