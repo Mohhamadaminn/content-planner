@@ -13,6 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { useState } from "react";
 import type { ContentStatus } from "../api/types";
+import { confirmDialog } from "../components/confirmDialog";
 import { dropIndex, findCard, STATUS_ORDER, type Columns } from "../lib/board";
 import { formatNumber } from "../lib/format";
 import type { CardDropData } from "./BoardCardItem";
@@ -106,15 +107,20 @@ export function BoardView({
     setTarget((previous) => (sameTarget(previous, next) ? previous : next));
   }
 
-  function handleDragEnd(event: DragEndEvent) {
+  async function handleDragEnd(event: DragEndEvent) {
     const resolved = resolveTarget(event);
     const source = findCard(columns, Number(event.active.id));
     setActiveId(null);
     setTarget(null);
     if (!resolved || !source) return;
     // Leaving Published deletes the real publish time for good.
-    if (source.status === "Published" && resolved.status !== "Published" && !window.confirm(LEAVE_PUBLISHED_MESSAGE)) {
-      return;
+    if (source.status === "Published" && resolved.status !== "Published") {
+      const confirmed = await confirmDialog({
+        message: LEAVE_PUBLISHED_MESSAGE,
+        confirmLabel: "جابه‌جا کن",
+        danger: true,
+      });
+      if (!confirmed) return;
     }
     onMove(source.id, resolved.status, resolved.index);
   }
