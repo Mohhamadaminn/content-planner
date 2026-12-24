@@ -1,0 +1,175 @@
+.content-dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.content-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.content-dialog::backdrop {
+  background: rgb(31 42 68 / 0.45);
+}
+
+.content-dialog-head,
+.content-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+}
+
+.content-dialog-head {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.content-dialog-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.content-dialog-close,
+.content-delete {
+  margin-inline-start: auto;
+}
+
+.content-delete {
+  color: var(--status-production);
+}
+
+.content-dialog-foot {
+  border-top: 1px solid var(--color-border);
+}
+
+.content-dialog-foot .form-error {
+  flex-basis: 100%;
+}
+
+.content-dialog-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  padding: 20px 24px;
+  overflow-y: auto;
+}
+
+.content-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.content-section h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.content-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.content-dialog input,
+.content-dialog select,
+.content-dialog textarea {
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.content-dialog textarea {
+  resize: vertical;
+}
+
+.content-dialog :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.content-dialog [aria-invalid="true"] {
+  border-color: var(--status-production);
+}
+
+.media-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.media-list a {
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}
+
+.media-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.media-form input {
+  flex: 1 1 200px;
+}
+
+/* The edit button on a board card sits outside the draggable element. */
+.board-card-wrap {
+  position: relative;
+}
+
+.board-card-wrap .board-card-title {
+  padding-inline-end: 28px;
+}
+
+.board-card-edit {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.board-card-edit:hover {
+  background: var(--color-border);
+}
+
+.board-card-edit:focus-visible {
+  outline: 3px solid var(--color-text);
+}
+
+a.button.rail-add,
+a.button.button-primary {
+  color: var(--color-on-accent);
+}

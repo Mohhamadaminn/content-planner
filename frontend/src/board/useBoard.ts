@@ -97,5 +97,5 @@ export function useBoard() {
 
   const dismissMoveError = useCallback(() => setMoveError(null), []);
 
-  return { state, moveError, dismissMoveError, move, retry };
+  return { state, moveError, dismissMoveError, move, retry, refresh: load };
 }

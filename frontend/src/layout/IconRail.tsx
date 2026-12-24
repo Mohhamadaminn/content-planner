@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { BrandMark } from "../components/BrandMark";
 import { PlusIcon } from "../components/icons";
 import { NavItem } from "./NavItem";
@@ -13,15 +14,9 @@ export function IconRail() {
           <NavItem key={entry.key} entry={entry} compact />
         ))}
       </nav>
-      <button
-        type="button"
-        className="button button-primary rail-add"
-        disabled
-        aria-label="محتوای جدید"
-        title="به‌زودی"
-      >
+      <Link to="/board?new=1" className="button button-primary rail-add" aria-label="محتوای جدید" title="محتوای جدید">
         <PlusIcon size={24} />
-      </button>
+      </Link>
     </aside>
   );
 }

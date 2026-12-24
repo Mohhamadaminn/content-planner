@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { Link } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { PlusIcon } from "../components/icons";
 import { fetchBoard, fetchCalendar, fetchIdeaCount, fetchPillars } from "../dashboard/api";
@@ -39,10 +40,10 @@ export default function DashboardPage() {
             <h1>داشبورد</h1>
             <p className="dashboard-date">{formatDate(clock.now)}</p>
           </div>
-          <button type="button" className="button button-primary" disabled title="به‌زودی">
+          <Link to="/board?new=1" className="button button-primary">
             <PlusIcon size={18} />
             محتوای جدید
-          </button>
+          </Link>
         </header>
 
         <GreetingCard
