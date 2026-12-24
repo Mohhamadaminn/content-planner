@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, describeError, fieldErrors } from "../api/errors";
+import { confirmDialog } from "../components/confirmDialog";
 import { SectionError, SectionLoading } from "../dashboard/SectionState";
 import { useResource } from "../dashboard/useResource";
 import { isWebUrl } from "../lib/contentForm";
@@ -103,8 +104,9 @@ export function MediaSection({
                 type="button"
                 className="link-button"
                 disabled={busy}
-                onClick={() => {
-                  if (!window.confirm("این لینک حذف شود؟")) return;
+                onClick={async () => {
+                  const message = "این لینک حذف شود؟";
+                  if (!(await confirmDialog({ message, confirmLabel: "حذف لینک", danger: true }))) return;
                   void run(
                     () => deleteMedia(link.id),
                     () => editingId === link.id && reset(),

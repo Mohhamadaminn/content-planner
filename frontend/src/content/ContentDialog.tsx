@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, describeError, fieldErrors } from "../api/errors";
 import type { Pillar } from "../api/types";
+import { confirmDialog } from "../components/confirmDialog";
 import { SectionError, SectionLoading } from "../dashboard/SectionState";
 import { useResource, type Resource } from "../dashboard/useResource";
 import {
@@ -52,9 +53,17 @@ export function ContentDialog(props: Props) {
     return () => dialog?.close();
   }, []);
 
-  const requestClose = useCallback(() => {
+  const requestClose = useCallback(async () => {
     if (busyRef.current) return;
-    if (dirtyRef.current && !window.confirm(DISCARD_MESSAGE)) return;
+    if (dirtyRef.current) {
+      const discard = await confirmDialog({
+        message: DISCARD_MESSAGE,
+        confirmLabel: "بستن بدون ذخیره",
+        cancelLabel: "ادامه‌ی ویرایش",
+        danger: true,
+      });
+      if (!discard) return;
+    }
     onClose();
   }, [onClose]);
 
@@ -217,9 +226,10 @@ function ContentForm({
     else void run(() => updateContent(contentId, body));
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     if (contentId === null) return;
-    if (!window.confirm("این محتوا حذف شود؟ امکان بازیابی وجود ندارد.")) return;
+    const message = "این محتوا حذف شود؟ امکان بازیابی وجود ندارد.";
+    if (!(await confirmDialog({ message, confirmLabel: "حذف محتوا", danger: true }))) return;
     void run(() => deleteContent(contentId));
   }
 
