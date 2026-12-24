@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { BoardView } from "../board/BoardView";
 import { FilterBar } from "../board/FilterBar";
 import { useBoard } from "../board/useBoard";
 import { PlusIcon } from "../components/icons";
+import { CardOpenContext } from "../content/CardOpenContext";
+import { ContentDialog } from "../content/ContentDialog";
 import { fetchPillars } from "../dashboard/api";
 import { SectionError, SectionLoading } from "../dashboard/SectionState";
 import { useResource } from "../dashboard/useResource";
@@ -12,9 +15,18 @@ import { formatNumber } from "../lib/format";
 export default function BoardPage() {
   // "Today" on the cards is fixed when the page opens, in the browser's timezone.
   const [now] = useState(() => new Date());
-  const { state, moveError, dismissMoveError, move, retry } = useBoard();
+  const { state, moveError, dismissMoveError, move, retry, refresh } = useBoard();
   const [pillars, retryPillars] = useResource(fetchPillars);
   const [pillarId, setPillarId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  // In the URL, so that other pages and the icon rail can open the create form.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const creating = searchParams.get("new") === "1";
+
+  function closeDialog() {
+    setEditingId(null);
+    if (creating) setSearchParams({}, { replace: true });
+  }
 
   let subtitle = "کارت‌ها را بکش و رها کن";
   if (state.status === "ready") {
@@ -31,7 +43,7 @@ export default function BoardPage() {
           <h1>برد تولید</h1>
           <p className="board-subtitle">{subtitle}</p>
         </div>
-        <button type="button" className="button button-primary" disabled title="به‌زودی">
+        <button type="button" className="button button-primary" onClick={() => setSearchParams({ new: "1" })}>
           <PlusIcon size={18} />
           محتوای جدید
         </button>
@@ -51,12 +63,25 @@ export default function BoardPage() {
       {state.status === "loading" && <SectionLoading />}
       {state.status === "error" && <SectionError onRetry={retry} />}
       {state.status === "ready" && (
-        <BoardView
-          columns={state.columns}
-          windowDays={state.windowDays}
-          pillarId={pillarId}
-          now={now}
-          onMove={move}
+        <CardOpenContext.Provider value={setEditingId}>
+          <BoardView
+            columns={state.columns}
+            windowDays={state.windowDays}
+            pillarId={pillarId}
+            now={now}
+            onMove={move}
+          />
+        </CardOpenContext.Provider>
+      )}
+
+      {(creating || editingId !== null) && (
+        <ContentDialog
+          key={editingId ?? "new"}
+          contentId={editingId}
+          pillars={pillars}
+          onRetryPillars={retryPillars}
+          onChanged={refresh}
+          onClose={closeDialog}
         />
       )}
     </div>
