@@ -1,6 +1,8 @@
 import { api } from "../api/client";
-import type { BoardResponse, CalendarItem, IdeaStatus, Page, Pillar } from "../api/types";
+import type { BoardResponse, CalendarItem, IdeaStatus, Page } from "../api/types";
 import type { DateRange } from "../lib/dates";
+
+export { fetchPillars } from "../categories/api";
 
 export function fetchBoard(): Promise<BoardResponse> {
   return api.request<BoardResponse>("/contents/board/");
@@ -19,8 +21,4 @@ export async function fetchIdeaCount(status: IdeaStatus): Promise<number> {
   const query = new URLSearchParams({ status });
   const page = await api.request<Page<unknown>>(`/ideas/?${query.toString()}`);
   return page.count;
-}
-
-export function fetchPillars(): Promise<Pillar[]> {
-  return api.request<Pillar[]>("/pillars/");
 }
