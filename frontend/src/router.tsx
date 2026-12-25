@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 import { PublicOnly, RequireAuth } from "./auth/RouteGuards";
 import AppLayout from "./layout/AppLayout";
 import BoardPage from "./pages/BoardPage";
+import CategoriesPage from "./categories/CategoriesPage";
 import DashboardPage from "./pages/DashboardPage";
 import LoginPage from "./pages/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -16,6 +17,7 @@ export const router = createBrowserRouter([
         children: [
           { path: "/", element: <DashboardPage /> },
           { path: "/board", element: <BoardPage />, handle: { nav: "rail" } },
+          { path: "/categories", element: <CategoriesPage /> },
         ],
       },
     ],

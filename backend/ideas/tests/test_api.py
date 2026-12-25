@@ -33,6 +33,13 @@ class AccessTests(BaseTestCase):
                 response = self.client.get(reverse(name))
                 self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
+    def test_anonymous_cannot_reorder_pillars(self):
+        self.client.force_authenticate(None)
+
+        response = self.client.post(reverse("pillar-reorder"), {"ids": []}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
     def test_lists_contain_only_own_objects(self):
         pillars = self.client.get(reverse("pillar-list")).data
         ideas = self.client.get(reverse("idea-list")).data["results"]
@@ -83,6 +90,60 @@ class PillarTests(BaseTestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(ContentPillar.objects.get(id=response.data["id"]).user, self.user)
+
+    def test_create_appends_when_order_is_not_supplied(self):
+        response = self.client.post(reverse("pillar-list"), {"title": "Next"}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["order"], self.pillar.order + 1)
+
+    def test_reorder_updates_all_owned_active_pillars_atomically(self):
+        first = ContentPillar.objects.create(user=self.user, title="First", order=5)
+        deleted = ContentPillar.objects.create(user=self.user, title="Deleted", order=6)
+        deleted.soft_delete()
+
+        response = self.client.post(
+            reverse("pillar-reorder"), {"ids": [first.id, self.pillar.id]}, format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual([pillar["id"] for pillar in response.data], [first.id, self.pillar.id])
+        first.refresh_from_db()
+        self.pillar.refresh_from_db()
+        self.other_pillar.refresh_from_db()
+        self.assertEqual(first.order, 0)
+        self.assertEqual(self.pillar.order, 1)
+        self.assertEqual(self.other_pillar.order, 0)
+        self.assertIsNotNone(deleted.deleted_at)
+
+    def test_reorder_rejects_duplicate_missing_and_foreign_ids_without_changes(self):
+        first = ContentPillar.objects.create(user=self.user, title="First", order=1)
+        original = {self.pillar.id: self.pillar.order, first.id: first.order}
+
+        for ids in (
+            [self.pillar.id, self.pillar.id],
+            [self.pillar.id],
+            [self.pillar.id, self.other_pillar.id],
+        ):
+            with self.subTest(ids=ids):
+                response = self.client.post(
+                    reverse("pillar-reorder"), {"ids": ids}, format="json"
+                )
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+        self.pillar.refresh_from_db()
+        first.refresh_from_db()
+        self.assertEqual(
+            {self.pillar.id: self.pillar.order, first.id: first.order}, original
+        )
+
+    def test_reorder_accepts_an_empty_active_list(self):
+        self.client.force_authenticate(make_user("empty@example.com"))
+
+        response = self.client.post(reverse("pillar-reorder"), {"ids": []}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data, [])
 
     def test_invalid_color_and_negative_order_are_rejected(self):
         for data in ({"color": "red"}, {"color": "#12345"}, {"order": -1}):

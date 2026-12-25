@@ -23,7 +23,7 @@ export const MAIN_NAV: NavEntry[] = [
   { key: "board", label: "برد تولید", icon: BoardIcon, to: "/board" },
   { key: "ideas", label: "ایده‌ها", icon: BulbIcon },
   { key: "calendar", label: "تقویم", icon: CalendarIcon },
-  { key: "pillars", label: "دسته‌بندی‌ها", icon: FolderIcon },
+  { key: "pillars", label: "دسته‌بندی‌ها", icon: FolderIcon, to: "/categories" },
 ];
 
 export const ACCOUNT_NAV: NavEntry[] = [

@@ -12,6 +12,15 @@ class ContentPillarSerializer(PartialSaveMixin, serializers.ModelSerializer):
         fields = ("id", "title", "description", "color", "order", "created_at", "updated_at")
 
 
+class ReorderPillarsSerializer(serializers.Serializer):
+    ids = serializers.ListField(child=serializers.IntegerField(min_value=1), allow_empty=True)
+
+    def validate_ids(self, value):
+        if len(value) != len(set(value)):
+            raise serializers.ValidationError("Each active pillar must appear exactly once.")
+        return value
+
+
 class PillarSummarySerializer(serializers.ModelSerializer):
     """Lets the client show a pillar even after it was deleted."""
 
