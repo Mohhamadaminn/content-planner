@@ -1,0 +1,132 @@
+/*
+ * Shared motion and interaction styles.
+ * Everything that moves is inside the "no-preference" query, so users who ask
+ * for reduced motion get instant state changes.
+ */
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .nav-item,
+  .filter-chip,
+  .board-card-edit,
+  .category-drag-handle {
+    transition:
+      background-color var(--motion-base) ease,
+      color var(--motion-base) ease,
+      filter var(--motion-fast) ease,
+      opacity var(--motion-base) ease,
+      scale var(--motion-fast) var(--ease-out);
+  }
+
+  .button:active:not(:disabled),
+  .filter-chip:active,
+  .board-card-edit:active {
+    scale: 0.96;
+  }
+
+  .nav-item:active:not(:disabled) {
+    scale: 0.98;
+  }
+
+  .field input,
+  .content-dialog :is(input, select, textarea),
+  .category-dialog :is(input, textarea) {
+    transition: border-color var(--motion-base) ease;
+  }
+
+  .board-card {
+    transition:
+      translate var(--motion-base) var(--ease-out),
+      box-shadow var(--motion-base) ease,
+      opacity var(--motion-fast) ease;
+  }
+
+  .board-column {
+    transition: box-shadow var(--motion-base) ease;
+  }
+
+  dialog[open] {
+    transition:
+      opacity var(--motion-base) ease,
+      translate var(--motion-base) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
+  dialog[open]::backdrop {
+    transition: opacity var(--motion-base) ease;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .form-error,
+  .field-error,
+  .board-alert,
+  .drop-line {
+    transition:
+      opacity var(--motion-base) ease,
+      translate var(--motion-base) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  /* The copy under the pointer "lifts" when a drag starts. */
+  .board-card.is-overlay {
+    rotate: -1.5deg;
+    scale: 1.03;
+    transition:
+      rotate var(--motion-base) var(--ease-out),
+      scale var(--motion-base) var(--ease-out);
+
+    @starting-style {
+      rotate: 0deg;
+      scale: 1;
+    }
+  }
+}
+
+/* Hover feedback only for real pointers, so it never sticks on touch screens. */
+@media (hover: hover) {
+  .button:hover:not(:disabled),
+  .filter-chip:hover {
+    filter: brightness(0.96);
+  }
+
+  .board-card.is-draggable:not(.is-overlay):not(.is-dragging):hover {
+    translate: 0 -2px;
+    box-shadow: 0 6px 16px rgb(31 42 68 / 0.1);
+  }
+
+  .category-item:hover {
+    box-shadow: 0 6px 16px rgb(31 42 68 / 0.08);
+  }
+}
+
+/* The row follows the pointer itself, so a transform transition would lag behind it. */
+.category-item.is-dragging {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-item {
+    transition: none;
+  }
+}
+
+.board-scroll,
+.content-dialog-body {
+  overscroll-behavior: contain;
+}
