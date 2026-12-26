@@ -39,7 +39,7 @@ import {
 } from "./api";
 import "./categories.css";
 import "../components/pickers.css";
-import planningArt from "../assets/illustrations/planning.webp";
+import planningArt from "../assets/illustrations/categories.svg";
 
 const DELETE_MESSAGE =
   "این دسته‌بندی از فهرست فعال حذف می‌شود؛ محتواهای مرتبط، دسته‌بندی ثبت‌شده‌ی خود را نگه می‌دارند. ادامه می‌دهی؟";
