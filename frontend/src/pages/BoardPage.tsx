@@ -60,8 +60,8 @@ export default function BoardPage() {
         </p>
       )}
 
-      {state.status === "loading" && <SectionLoading />}
-      {state.status === "error" && <SectionError onRetry={retry} />}
+      {state.status === "loading" && <SectionLoading illustrated />}
+      {state.status === "error" && <SectionError illustrated onRetry={retry} />}
       {state.status === "ready" && (
         <CardOpenContext.Provider value={setEditingId}>
           <BoardView

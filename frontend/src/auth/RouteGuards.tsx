@@ -6,10 +6,10 @@ import { FullPageMessage } from "../components/FullPageMessage";
 export function RequireAuth() {
   const { status, retry } = useAuth();
 
-  if (status === "loading") return <FullPageMessage text="در حال بارگذاری…" />;
+  if (status === "loading") return <FullPageMessage mood="working" text="در حال بارگذاری…" />;
   if (status === "error") {
     return (
-      <FullPageMessage text="ارتباط با سرور برقرار نشد.">
+      <FullPageMessage mood="confused" text="ارتباط با سرور برقرار نشد.">
         <button type="button" className="button" onClick={retry}>
           تلاش دوباره
         </button>
@@ -24,10 +24,10 @@ export function RequireAuth() {
 export function PublicOnly() {
   const { status, retry } = useAuth();
 
-  if (status === "loading") return <FullPageMessage text="در حال بارگذاری…" />;
+  if (status === "loading") return <FullPageMessage mood="working" text="در حال بارگذاری…" />;
   if (status === "error") {
     return (
-      <FullPageMessage text="ارتباط با سرور برقرار نشد.">
+      <FullPageMessage mood="confused" text="ارتباط با سرور برقرار نشد.">
         <button type="button" className="button" onClick={retry}>
           تلاش دوباره
         </button>
