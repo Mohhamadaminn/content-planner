@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import manArt from "../assets/illustrations/board-header.svg";
-import womanArt from "../assets/illustrations/categories-header.svg";
+import authArt from "../assets/illustrations/auth.svg";
 import "../components/scenes.css";
 
 export function AuthLayout({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
@@ -26,8 +25,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
         {children}
       </div>
       <div className="auth-art" aria-hidden="true">
-        <img src={manArt} alt="" />
-        <img src={womanArt} alt="" />
+        <img src={authArt} alt="" />
       </div>
     </main>
   );
