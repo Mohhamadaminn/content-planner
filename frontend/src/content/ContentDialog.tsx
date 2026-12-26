@@ -22,6 +22,7 @@ import { formatNumber } from "../lib/format";
 import { CONTENT_TYPE_LABELS, statusLabel } from "../lib/labels";
 import { createContent, deleteContent, fetchContent, updateContent, type ContentDetail } from "./api";
 import { MediaSection } from "./MediaSection";
+import { JalaliDateTime } from "../components/JalaliDateTime";
 import "./content.css";
 
 interface Props {
@@ -258,7 +259,7 @@ function ContentForm({
     const persian = iso ? `${formatDate(new Date(iso))}، ساعت ${formatTime(iso)}` : undefined;
     return (
       <Field id={field} label={label} error={errors[field]} hint={persian}>
-        <input type="datetime-local" dir="ltr" {...bind(field)} />
+        <JalaliDateTime id={`content-${field}`} value={values[field]} onChange={(value) => bind(field).onChange({ target: { value } })} />
       </Field>
     );
   }

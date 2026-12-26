@@ -1,0 +1,22 @@
+// Persian months are found with Intl, one Gregorian day at a time: no conversion formulas.
+const parts = new Intl.DateTimeFormat("en-US-u-ca-persian", { day: "numeric" });
+
+const jalaliDay = (date: Date) => Number(parts.format(date));
+const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days, 12);
+const monthStart = (date: Date) => addDays(date, 1 - jalaliDay(date));
+
+/** Every day (at noon) of the Persian month that contains `date`. */
+export function jalaliMonth(date: Date): Date[] {
+  const days = [monthStart(date)];
+  for (let next = addDays(days[0], 1); jalaliDay(next) !== 1; next = addDays(next, 1)) days.push(next);
+  return days;
+}
+
+export function shiftMonth(date: Date, step: 1 | -1): Date {
+  return monthStart(addDays(monthStart(date), step === 1 ? 32 : -1));
+}
+
+export function toDayKey(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}

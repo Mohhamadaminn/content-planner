@@ -38,9 +38,12 @@ import {
   updatePillar,
 } from "./api";
 import "./categories.css";
+import "../components/pickers.css";
+import planningArt from "../assets/illustrations/planning.webp";
 
 const DELETE_MESSAGE =
   "این دسته‌بندی از فهرست فعال حذف می‌شود؛ محتواهای مرتبط، دسته‌بندی ثبت‌شده‌ی خود را نگه می‌دارند. ادامه می‌دهی؟";
+const SWATCHES = ["#6c5ce7", "#2a7fb0", "#238657", "#a87400", "#f2b31b", "#c4512f", "#b8407e", "#8b5e3c", "#1f2a44", "#6b7280"];
 const DISCARD_MESSAGE = "تغییرات ذخیره‌نشده از بین می‌رود. بسته شود؟";
 const DRAG_INSTRUCTIONS =
   "برای جابه‌جایی دسته‌بندی، کلید فاصله یا Enter را بزن. با کلیدهای جهت‌دار جابه‌جایش کن؛ دوباره فاصله یا Enter برای رها کردن و Escape برای لغو.";
@@ -208,6 +211,8 @@ export default function CategoriesPage() {
           </ol>
         </DndContext>
       )}
+
+      <img className="scene scene-planning" src={planningArt} alt="" />
 
       {dialog && (
         <CategoryDialog
@@ -445,33 +450,22 @@ function CategoryDialog({
           <textarea {...bind("description")} dir="auto" rows={4} maxLength={CATEGORY_LIMITS.description} />,
         )}
         <div className="field">
-          <label htmlFor="category-color">رنگ (اختیاری)</label>
-          <div className="category-color-control">
-            <input
-              id="category-color"
-              type="color"
-              value={values.color || "#000000"}
-              aria-label="انتخاب رنگ دسته‌بندی"
-              onChange={(event) => {
-                setValues((previous) => ({ ...previous, color: event.target.value }));
-                setErrors((previous) => ({ ...previous, color: undefined }));
-                setFormError(null);
-              }}
-            />
-            <span>{values.color || "رنگی انتخاب نشده"}</span>
-            {values.color && (
+          <span id="category-color-label">رنگ (اختیاری)</span>
+          <div className="swatches" role="group" aria-labelledby="category-color-label">
+            {[...new Set([...SWATCHES, values.color].filter(Boolean))].map((color) => (
               <button
+                key={color}
                 type="button"
-                className="link-button"
-                onClick={() => {
-                  setValues((previous) => ({ ...previous, color: "" }));
-                  setErrors((previous) => ({ ...previous, color: undefined }));
-                  setFormError(null);
-                }}
-              >
-                پاک‌کردن رنگ
-              </button>
-            )}
+                className="swatch"
+                style={{ background: color }}
+                aria-label={`رنگ ${color}`}
+                aria-pressed={values.color.toLowerCase() === color.toLowerCase()}
+                onClick={() => bind("color").onChange({ target: { value: color } })}
+              />
+            ))}
+            <button type="button" className="link-button" onClick={() => bind("color").onChange({ target: { value: "" } })}>
+              بدون رنگ
+            </button>
           </div>
           {errors.color && <span className="field-error">{errors.color}</span>}
         </div>
