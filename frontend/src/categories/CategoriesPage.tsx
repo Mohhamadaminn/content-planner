@@ -14,6 +14,8 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { ApiError, describeError, fieldErrors } from "../api/errors";
 import type { Pillar } from "../api/types";
 import { confirmDialog } from "../components/confirmDialog";
+import { fadeOutDialog } from "../components/dialogMotion";
+import { showToast } from "../components/toast";
 import { SectionError, SectionLoading } from "../dashboard/SectionState";
 import { PillarChip } from "../dashboard/PillarChip";
 import { useResource } from "../dashboard/useResource";
@@ -95,7 +97,7 @@ export default function CategoriesPage() {
 
   async function handleDelete(id: number) {
     try {
-      await runMutation(
+      const deleted = await runMutation(
         async () => {
           if (!(await confirmDialog({ message: DELETE_MESSAGE, confirmLabel: "حذف دسته‌بندی", danger: true }))) {
             return false;
@@ -103,8 +105,9 @@ export default function CategoriesPage() {
           await deletePillar(id);
           return true;
         },
-        { refreshOnFailure: true, refreshOnSuccess: (deleted) => deleted },
+        { refreshOnFailure: true, refreshOnSuccess: (done) => done },
       );
+      if (deleted) showToast("دسته‌بندی حذف شد.");
     } catch (error) {
       setPageError(describeError(error));
     }
@@ -310,8 +313,15 @@ function CategoryDialog({
     return () => dialog?.close();
   }, []);
 
+  async function close() {
+    const dialog = dialogRef.current;
+    if (!dialog?.open || dialog.inert) return;
+    await fadeOutDialog(dialog);
+    dialog.close();
+  }
+
   async function requestClose() {
-    if (busy || closingRef.current) return;
+    if (busy || closingRef.current || dialogRef.current?.inert) return;
     closingRef.current = true;
     try {
       if (Object.keys(patchCategoryPayload(initial, values)).length > 0) {
@@ -323,7 +333,7 @@ function CategoryDialog({
         });
         if (!discard) return;
       }
-      dialogRef.current?.close();
+      await close();
     } finally {
       closingRef.current = false;
     }
@@ -355,7 +365,7 @@ function CategoryDialog({
 
     const patch = patchCategoryPayload(initial, values);
     if (pillar && Object.keys(patch).length === 0) {
-      dialogRef.current?.close();
+      void close();
       return;
     }
 
@@ -364,7 +374,8 @@ function CategoryDialog({
       : () => createPillar(createCategoryPayload(values));
     try {
       await onSave(action);
-      dialogRef.current?.close();
+      void close();
+      showToast(pillar ? "تغییرات ذخیره شد." : "دسته‌بندی ساخته شد.");
     } catch (error) {
       const apiFields = fieldErrors(error);
       setErrors({
