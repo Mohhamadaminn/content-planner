@@ -43,7 +43,9 @@ const monthDayFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
 });
 
 export function formatDate(date: Date): string {
-  return dateFormat.format(date);
+  // Assembled by hand: browsers disagree on the order of the Persian date parts.
+  const parts = Object.fromEntries(dateFormat.formatToParts(date).map((part) => [part.type, part.value]));
+  return `${parts.weekday} ${parts.day} ${parts.month} ${parts.year}`;
 }
 
 export function formatTime(iso: string): string {

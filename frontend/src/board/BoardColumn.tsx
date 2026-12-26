@@ -4,6 +4,8 @@ import type { BoardCard, ContentStatus } from "../api/types";
 import { formatNumber } from "../lib/format";
 import { statusLabel } from "../lib/labels";
 import { BoardCardItem } from "./BoardCardItem";
+import standingArt from "../assets/illustrations/standing.webp";
+import "../components/pickers.css";
 
 /** What a column tells the droppable under the pointer. */
 export interface ColumnDropData {
@@ -61,6 +63,7 @@ export function BoardColumn({
           </Fragment>
         ))}
         {indicator && indicator.cardId === null && <DropLine />}
+        {status === "Published" && <img className="scene scene-standing" src={standingArt} alt="" />}
       </div>
     </section>
   );
