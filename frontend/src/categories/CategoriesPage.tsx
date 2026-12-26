@@ -17,6 +17,7 @@ import { confirmDialog } from "../components/confirmDialog";
 import { SectionError, SectionLoading } from "../dashboard/SectionState";
 import { PillarChip } from "../dashboard/PillarChip";
 import { useResource } from "../dashboard/useResource";
+import { Illustration } from "../components/Illustration";
 import {
   CATEGORY_LIMITS,
   categoryValues,
@@ -159,11 +160,12 @@ export default function CategoriesPage() {
       {pageError && <p className="form-error categories-error" role="alert">{pageError}</p>}
 
       {categories.status === "loading" ? (
-        <SectionLoading />
+        <SectionLoading illustrated />
       ) : categories.status === "error" ? (
-        <SectionError onRetry={retryCategories} />
+        <SectionError illustrated onRetry={retryCategories} />
       ) : items.length === 0 ? (
         <section className="category-empty" aria-labelledby="category-empty-title">
+          <Illustration mood="thinking" />
           <h2 id="category-empty-title">هنوز دسته‌بندی‌ای نساخته‌ای</h2>
           <p>برای ساخت محتوا، اول یک دسته‌بندی بساز.</p>
           <button

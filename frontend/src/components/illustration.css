@@ -1,0 +1,57 @@
+.art {
+  display: block;
+  width: min(200px, 100%);
+  aspect-ratio: 5 / 4;
+}
+
+.art-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .art-float {
+    animation: art-float 2.4s ease-in-out infinite alternate;
+  }
+
+  .art-hand {
+    animation: art-float 0.45s ease-in-out infinite alternate;
+  }
+
+  .art-hand-late {
+    animation-delay: -0.22s;
+  }
+
+  .art-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: art-blink 4s infinite;
+  }
+
+  /* A very fast load should not flash a character on screen. */
+  .art-working {
+    animation: art-appear 0.2s 0.25s both;
+  }
+}
+
+@keyframes art-float {
+  to {
+    translate: 0 -4px;
+  }
+}
+
+@keyframes art-blink {
+  0%, 94%, 100% {
+    scale: 1;
+  }
+  97% {
+    scale: 1 0.15;
+  }
+}
+
+@keyframes art-appear {
+  from {
+    opacity: 0;
+  }
+}
