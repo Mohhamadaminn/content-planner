@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, type RegisterPayload, type User } from "../api/client";
+import type { AvatarPreset, HomeView } from "../api/types";
 import { ApiError } from "../api/errors";
 import { AuthContext, type AuthContextValue, type AuthStatus } from "./AuthContext";
 
@@ -65,11 +66,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("anonymous");
   }, []);
 
+  const completeOnboarding = useCallback(
+    async (homeView: HomeView, avatar: AvatarPreset) => {
+      const updated = await api.completeOnboarding(homeView, avatar);
+      setUser(updated);
+    },
+    [],
+  );
+
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user, login, register, logout, retry }),
-    [status, user, login, register, logout, retry],
+    () => ({ status, user, login, register, completeOnboarding, logout, retry }),
+    [status, user, login, register, completeOnboarding, logout, retry],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

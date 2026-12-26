@@ -13,8 +13,22 @@ EMAIL_TAKEN_MESSAGE = "A user with this email already exists."
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ("id", "email", "full_name", "instagram_username")
+        fields = (
+            "id",
+            "email",
+            "full_name",
+            "instagram_username",
+            "home_view",
+            "avatar",
+            "onboarding_completed",
+        )
         read_only_fields = fields
+
+
+class OnboardingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("home_view", "avatar")
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -45,7 +59,9 @@ class RegisterSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         try:
             with transaction.atomic():
-                return User.objects.create_user(**validated_data)
+                return User.objects.create_user(
+                    **validated_data, onboarding_completed=False
+                )
         except IntegrityError:
             # Another request registered the same email after validation.
             raise serializers.ValidationError({"email": [EMAIL_TAKEN_MESSAGE]})

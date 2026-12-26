@@ -1,0 +1,275 @@
+.ideas-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 100%;
+  padding: 32px;
+}
+
+.ideas-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ideas-header h1 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.3;
+}
+
+.ideas-header p {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+}
+
+.ideas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ideas-toolbar label {
+  font-weight: 600;
+}
+
+.ideas-toolbar select,
+.idea-dialog input,
+.idea-dialog select,
+.idea-dialog textarea {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.ideas-toolbar select {
+  max-width: 100%;
+}
+
+.idea-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.idea-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.idea-card-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.idea-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.idea-card-heading h2 {
+  margin: 0;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.idea-status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--pastel-lavender);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-underreview {
+  background: var(--pastel-sky);
+}
+
+.status-approved {
+  background: var(--pastel-mint);
+}
+
+.idea-description {
+  margin: 10px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.idea-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.idea-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.idea-actions .button {
+  min-height: 40px;
+  padding-inline: 14px;
+  font-size: 14px;
+}
+
+.idea-delete {
+  background: var(--pastel-peach);
+  color: var(--status-production);
+}
+
+.ideas-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ideas-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 28px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.ideas-empty h2,
+.ideas-empty p {
+  margin: 0;
+}
+
+.ideas-empty p {
+  color: var(--color-text-muted);
+}
+
+.idea-dialog {
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.idea-dialog::backdrop {
+  background: rgb(31 42 68 / 0.45);
+}
+
+.idea-dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.idea-dialog-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.idea-form {
+  padding: 20px 24px 24px;
+}
+
+.idea-dialog textarea {
+  resize: vertical;
+}
+
+.idea-dialog :is(input, select, textarea):focus-visible,
+.ideas-toolbar select:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.idea-form [aria-invalid="true"] {
+  border-color: var(--status-production);
+}
+
+.idea-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.idea-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.convert-idea-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .ideas-page {
+    padding: 24px 16px;
+  }
+
+  .ideas-header {
+    flex-direction: column;
+  }
+
+  .idea-card {
+    flex-direction: column;
+  }
+
+  .idea-actions {
+    justify-content: flex-start;
+  }
+
+  .idea-dialog-head,
+  .idea-form {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 440px) {
+  .idea-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .idea-actions {
+    width: 100%;
+  }
+
+  .idea-actions .button {
+    flex: 1 1 auto;
+  }
+}

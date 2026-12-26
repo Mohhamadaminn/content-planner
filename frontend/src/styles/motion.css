@@ -126,7 +126,6 @@
   }
 }
 
-.board-scroll,
 .content-dialog-body {
   overscroll-behavior: contain;
 }

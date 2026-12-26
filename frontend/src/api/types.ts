@@ -1,6 +1,8 @@
 export type ContentStatus = "Planning" | "Scripting" | "Production" | "Editing" | "Ready" | "Published";
 export type ContentType = "Reel" | "Carousel" | "Post" | "Story" | "Other";
 export type IdeaStatus = "Raw" | "UnderReview" | "Approved";
+export type HomeView = "dashboard" | "board" | "ideas" | "calendar";
+export type AvatarPreset = "sun" | "leaf" | "wave" | "star" | "moon" | "flower";
 
 /** Lets the UI show a pillar even after it was deleted. */
 export interface PillarSummary {
@@ -56,4 +58,19 @@ export interface Page<T> {
   next: string | null;
   previous: string | null;
   results: T[];
+}
+
+export interface Idea {
+  id: number;
+  content_pillar: number | null;
+  content_pillar_detail: PillarSummary | null;
+  title: string;
+  description: string;
+  content_type: ContentType | "";
+  source: string;
+  priority: 1 | 2 | 3;
+  status: IdeaStatus;
+  notes: string;
+  created_at: string;
+  updated_at: string;
 }

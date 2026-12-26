@@ -10,14 +10,14 @@ class UserAdmin(BaseUserAdmin):
     form = UserAdminChangeForm
     add_form = UserAdminCreationForm
 
-    list_display = ("email", "full_name", "is_staff", "is_active")
+    list_display = ("email", "full_name", "home_view", "onboarding_completed", "is_staff", "is_active")
     search_fields = ("email", "full_name", "instagram_username")
     ordering = ("email",)
     readonly_fields = ("last_login", "created_at", "updated_at")
 
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Profile", {"fields": ("full_name", "instagram_username")}),
+        ("Profile", {"fields": ("full_name", "instagram_username", "home_view", "avatar", "onboarding_completed")}),
         (
             "Permissions",
             {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},

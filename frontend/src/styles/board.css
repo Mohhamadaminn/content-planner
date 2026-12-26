@@ -81,10 +81,12 @@
 
 /* Columns */
 .board-scroll {
-  flex: 1;
   display: flex;
-  min-height: 0;
+  width: 100%;
+  min-height: 120px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
 }
 
 .board-columns {
