@@ -38,6 +38,8 @@ import {
   updatePillar,
 } from "./api";
 import "./categories.css";
+import headerArt from "../assets/illustrations/categories-header.svg";
+import "../components/scenes.css";
 import "../components/pickers.css";
 import planningArt from "../assets/illustrations/categories.svg";
 
@@ -153,6 +155,7 @@ export default function CategoriesPage() {
           <h1>دسته‌بندی‌ها</h1>
           <p>دسته‌بندی‌های محتوا را مدیریت و مرتب کن.</p>
         </div>
+        <img className="header-art" src={headerArt} alt="" />
         <button
           type="button"
           className="button button-primary"

@@ -12,6 +12,8 @@ import { SectionError, SectionLoading } from "../dashboard/SectionState";
 import { useResource } from "../dashboard/useResource";
 import { activeCount } from "../lib/board";
 import { formatNumber } from "../lib/format";
+import boardArt from "../assets/illustrations/board-header.svg";
+import "../components/scenes.css";
 
 export default function BoardPage() {
   // "Today" on the cards is fixed when the page opens, in the browser's timezone.
@@ -44,6 +46,7 @@ export default function BoardPage() {
           <h1>برد تولید</h1>
           <p className="board-subtitle">{subtitle}</p>
         </div>
+        <img className="header-art" src={boardArt} alt="" />
         <button type="button" className="button button-primary" onClick={() => setSearchParams({ new: "1" })}>
           <PlusIcon size={18} />
           محتوای جدید
