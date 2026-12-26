@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import type { AvatarPreset } from "../api/types";
 import { Avatar } from "../components/Avatar";
 import { firstName, formatNumber } from "../lib/format";
 import type { WeekPlan } from "../lib/dashboard";
@@ -16,10 +17,12 @@ function summary(plan: Resource<WeekPlan>, review: Resource<number>): string {
 
 export function GreetingCard({
   name,
+  avatar,
   plan,
   reviewIdeas,
 }: {
   name: string;
+  avatar: AvatarPreset;
   plan: Resource<WeekPlan>;
   reviewIdeas: Resource<number>;
 }) {
@@ -39,7 +42,7 @@ export function GreetingCard({
           )}
         </div>
       </div>
-      <Avatar name={name} size="md" />
+      <Avatar avatar={avatar} size="md" />
     </section>
   );
 }

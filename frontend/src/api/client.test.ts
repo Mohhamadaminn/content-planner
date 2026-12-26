@@ -2,7 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import { createApiClient } from "./client";
 import { ApiError } from "./errors";
 
-type Handler = (request: { path: string; headers: Record<string, string>; method: string }) => Response | Promise<Response>;
+type Handler = (request: {
+  path: string;
+  headers: Record<string, string>;
+  method: string;
+  body?: unknown;
+}) => Response | Promise<Response>;
 
 function json(status: number, body: unknown = {}): Response {
   return new Response(status === 204 ? null : JSON.stringify(body), {
@@ -13,7 +18,7 @@ function json(status: number, body: unknown = {}): Response {
 
 /** Fake fetch: handlers are looked up by "METHOD /path"; every call is recorded. */
 function setup(handlers: Record<string, Handler | Handler[]>) {
-  const calls: { key: string; headers: Record<string, string> }[] = [];
+  const calls: { key: string; headers: Record<string, string>; body?: unknown }[] = [];
   const queues = new Map<string, Handler[]>();
   for (const [key, value] of Object.entries(handlers)) {
     queues.set(key, Array.isArray(value) ? [...value] : [value]);
@@ -23,12 +28,13 @@ function setup(handlers: Record<string, Handler | Handler[]>) {
     const path = String(input).replace("/api/v1", "");
     const method = init?.method ?? "GET";
     const headers = (init?.headers ?? {}) as Record<string, string>;
+    const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
     const key = `${method} ${path}`;
-    calls.push({ key, headers });
+    calls.push({ key, headers, body });
     const queue = queues.get(key);
     if (!queue || queue.length === 0) throw new Error(`Unexpected request: ${key}`);
     const handler = queue.length > 1 ? queue.shift()! : queue[0];
-    return handler({ path, headers, method });
+    return handler({ path, headers, method, body });
   }) as unknown as typeof fetch;
 
   const client = createApiClient({ fetchImpl, refreshRetryDelayMs: 0 });
@@ -54,6 +60,28 @@ describe("api client", () => {
     await client.login("a@b.co", "pw");
     await client.getMe();
     expect(calls[1].headers.Authorization).toBe("Bearer A1");
+  });
+
+  it("saves only the selected onboarding preferences with the authenticated request", async () => {
+    const user = {
+      id: 1,
+      email: "a@b.co",
+      full_name: "A",
+      instagram_username: "",
+      home_view: "calendar",
+      avatar: "flower",
+      onboarding_completed: true,
+    };
+    const { client, calls } = setup({
+      "POST /auth/login/": ok({ access: "A1" }),
+      "PATCH /auth/onboarding/": ok(user),
+    });
+    await client.login("a@b.co", "pw");
+
+    await expect(client.completeOnboarding("calendar", "flower")).resolves.toEqual(user);
+
+    expect(calls[1].headers.Authorization).toBe("Bearer A1");
+    expect(calls[1].body).toEqual({ home_view: "calendar", avatar: "flower" });
   });
 
   it("refreshes once on 401 and retries the request", async () => {

@@ -1,5 +1,6 @@
 import { createContext } from "react";
 import type { RegisterPayload, User } from "../api/client";
+import type { AvatarPreset, HomeView } from "../api/types";
 
 export type AuthStatus = "loading" | "authenticated" | "anonymous" | "error";
 
@@ -8,6 +9,7 @@ export interface AuthContextValue {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
+  completeOnboarding: (homeView: HomeView, avatar: AvatarPreset) => Promise<void>;
   logout: () => Promise<void>;
   /** Tries to restore the session again after a connection error. */
   retry: () => void;

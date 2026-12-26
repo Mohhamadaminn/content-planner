@@ -2,9 +2,9 @@ from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
 from rest_framework import status
-from rest_framework.generics import CreateAPIView, RetrieveAPIView
+from rest_framework.generics import CreateAPIView, GenericAPIView, RetrieveAPIView
 from rest_framework.parsers import JSONParser
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -16,7 +16,12 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from .cookies import delete_refresh_cookie, set_refresh_cookie
 from .permissions import IsJSONRequest
-from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
+from .serializers import (
+    LoginSerializer,
+    OnboardingSerializer,
+    RegisterSerializer,
+    UserSerializer,
+)
 
 
 class PublicAuthMixin:
@@ -97,3 +102,14 @@ class MeView(RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class OnboardingView(GenericAPIView):
+    serializer_class = OnboardingSerializer
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request):
+        serializer = self.get_serializer(instance=request.user, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save(onboarding_completed=True)
+        return Response(UserSerializer(user).data)

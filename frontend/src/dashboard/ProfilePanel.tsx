@@ -1,4 +1,5 @@
-import type { CalendarItem, Pillar } from "../api/types";
+import { Link } from "react-router";
+import type { AvatarPreset, CalendarItem, Pillar } from "../api/types";
 import { Avatar } from "../components/Avatar";
 import { Illustration } from "../components/Illustration";
 import { formatTime } from "../lib/dates";
@@ -53,6 +54,7 @@ function PillarList({ state, onRetry }: { state: Resource<Pillar[]>; onRetry: ()
 export function ProfilePanel({
   name,
   email,
+  avatar,
   today,
   pillars,
   onRetryToday,
@@ -60,6 +62,7 @@ export function ProfilePanel({
 }: {
   name: string;
   email: string;
+  avatar: AvatarPreset;
   today: Resource<CalendarItem[]>;
   pillars: Resource<Pillar[]>;
   onRetryToday: () => void;
@@ -69,7 +72,7 @@ export function ProfilePanel({
     <aside className="profile-panel" aria-label="پروفایل">
       <h2 className="panel-title">پروفایل من</h2>
       <div className="profile-card">
-        <Avatar name={name} size="lg" />
+        <Avatar avatar={avatar} size="lg" />
         <p className="profile-name">{name}</p>
         <p className="profile-email" dir="ltr">
           {email}
@@ -79,9 +82,9 @@ export function ProfilePanel({
       <section aria-labelledby="today-title">
         <div className="panel-header">
           <h2 id="today-title">امروز</h2>
-          <span className="link-disabled" title="به‌زودی">
+          <Link className="panel-link" to="/calendar">
             تقویم
-          </span>
+          </Link>
         </div>
         <TodayList state={today} onRetry={onRetryToday} />
       </section>

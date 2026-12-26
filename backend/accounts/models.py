@@ -8,6 +8,20 @@ from .managers import UserManager
 
 
 class User(AbstractUser, TimeStampedModel):
+    class HomeView(models.TextChoices):
+        DASHBOARD = "dashboard", "Dashboard"
+        BOARD = "board", "Board"
+        IDEAS = "ideas", "Ideas"
+        CALENDAR = "calendar", "Calendar"
+
+    class Avatar(models.TextChoices):
+        SUN = "sun", "Sun"
+        LEAF = "leaf", "Leaf"
+        WAVE = "wave", "Wave"
+        STAR = "star", "Star"
+        MOON = "moon", "Moon"
+        FLOWER = "flower", "Flower"
+
     username = None
     first_name = None
     last_name = None
@@ -16,6 +30,11 @@ class User(AbstractUser, TimeStampedModel):
     email = models.EmailField("email address", unique=True)
     full_name = models.CharField(max_length=150)
     instagram_username = models.CharField(max_length=30, blank=True)
+    home_view = models.CharField(
+        max_length=20, choices=HomeView.choices, default=HomeView.DASHBOARD
+    )
+    avatar = models.CharField(max_length=20, choices=Avatar.choices, default=Avatar.SUN)
+    onboarding_completed = models.BooleanField(default=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["full_name"]

@@ -1,10 +1,14 @@
 import { ApiError } from "./errors";
+import type { AvatarPreset, HomeView } from "./types";
 
 export interface User {
   id: number;
   email: string;
   full_name: string;
   instagram_username: string;
+  home_view: HomeView;
+  avatar: AvatarPreset;
+  onboarding_completed: boolean;
 }
 
 export interface RegisterPayload {
@@ -207,6 +211,13 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
     getMe(): Promise<User> {
       return request<User>("/auth/me/");
+    },
+
+    completeOnboarding(homeView: HomeView, avatar: AvatarPreset): Promise<User> {
+      return request<User>("/auth/onboarding/", {
+        method: "PATCH",
+        body: { home_view: homeView, avatar },
+      });
     },
 
     request,

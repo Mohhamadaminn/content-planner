@@ -47,11 +47,20 @@ class RegisterTests(AuthTestMixin, APITestCase):
         self.assertTrue(User.objects.get(email="new@example.com").check_password(PASSWORD))
 
     def test_privileged_fields_are_ignored(self):
-        self.register(is_staff=True, is_superuser=True)
+        self.register(
+            is_staff=True,
+            is_superuser=True,
+            home_view="calendar",
+            avatar="moon",
+            onboarding_completed=True,
+        )
 
         user = User.objects.get(email="new@example.com")
         self.assertFalse(user.is_staff)
         self.assertFalse(user.is_superuser)
+        self.assertEqual(user.home_view, "dashboard")
+        self.assertEqual(user.avatar, "sun")
+        self.assertFalse(user.onboarding_completed)
 
     def test_duplicate_email_is_rejected_case_insensitively(self):
         response = self.register(email="SARA@example.com")
@@ -78,6 +87,15 @@ class RegisterTests(AuthTestMixin, APITestCase):
             self.register()
 
         self.assertEqual(self.register().status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+
+    def test_registered_user_starts_onboarding_with_safe_defaults(self):
+        response = self.register()
+
+        user = User.objects.get(email="new@example.com")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(user.home_view, "dashboard")
+        self.assertEqual(user.avatar, "sun")
+        self.assertFalse(user.onboarding_completed)
 
 
 class LoginTests(AuthTestMixin, APITestCase):
@@ -144,6 +162,47 @@ class MeTests(AuthTestMixin, APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["email"], "sara@example.com")
         self.assertNotIn("password", response.data)
+
+    def test_onboarding_requires_authentication_and_valid_preferences(self):
+        anonymous = self.client.patch(
+            url("onboarding"),
+            {"home_view": "board", "avatar": "leaf"},
+            format="json",
+        )
+        self.assertEqual(anonymous.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        self.client.force_authenticate(self.user)
+        invalid = self.client.patch(
+            url("onboarding"),
+            {"home_view": "https://example.com", "avatar": "unknown"},
+            format="json",
+        )
+        self.assertEqual(invalid.status_code, status.HTTP_400_BAD_REQUEST)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.home_view, "dashboard")
+        self.assertEqual(self.user.avatar, "sun")
+
+    def test_onboarding_updates_only_authenticated_preferences(self):
+        self.client.force_authenticate(self.user)
+
+        response = self.client.patch(
+            url("onboarding"),
+            {
+                "home_view": "calendar",
+                "avatar": "flower",
+                "is_staff": True,
+                "onboarding_completed": False,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["home_view"], "calendar")
+        self.assertEqual(response.data["avatar"], "flower")
+        self.assertTrue(response.data["onboarding_completed"])
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.is_staff)
+        self.assertTrue(self.user.onboarding_completed)
 
 
 class RefreshAndLogoutTests(AuthTestMixin, APITestCase):

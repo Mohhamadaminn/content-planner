@@ -7,7 +7,7 @@
 .app-frame {
   display: flex;
   min-height: calc(100vh - 48px);
-  overflow: hidden;
+  overflow: visible;
   border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
@@ -146,7 +146,7 @@
   border-radius: 50%;
 }
 
-/* Avatar placeholder */
+/* Avatar */
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -174,4 +174,125 @@
   width: 112px;
   height: 112px;
   font-size: 36px;
+}
+
+.avatar-mark {
+  width: 54%;
+  height: 54%;
+}
+
+.avatar[data-avatar="sun"] { background: var(--pastel-butter); color: var(--status-published); }
+.avatar[data-avatar="leaf"] { background: var(--pastel-mint); color: var(--status-ready); }
+.avatar[data-avatar="wave"] { background: var(--pastel-sky); color: var(--status-scripting); }
+.avatar[data-avatar="star"] { background: var(--pastel-peach); color: var(--status-production); }
+.avatar[data-avatar="moon"] { background: var(--pastel-lavender); color: var(--status-planning); }
+.avatar[data-avatar="flower"] { background: var(--pastel-pink); color: #b8407e; }
+
+@media (max-width: 760px) {
+  .app-shell {
+    padding: 12px;
+  }
+
+  .app-frame {
+    flex-direction: column;
+    min-height: calc(100vh - 24px);
+    border-radius: 20px;
+  }
+
+  .app-main {
+    width: 100%;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    gap: 14px;
+    padding: 16px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sidebar-brand {
+    font-size: 18px;
+  }
+
+  .sidebar .nav-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .sidebar .nav-heading {
+    display: none;
+  }
+
+  .sidebar .nav-item {
+    flex: 1 1 30%;
+    justify-content: center;
+    min-width: 0;
+    min-height: 42px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+
+  .idea-promo {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+    padding: 12px;
+  }
+
+  .idea-promo p {
+    font-size: 13px;
+  }
+
+  .idea-promo .button {
+    min-height: 40px;
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+
+  .rail {
+    flex-direction: row;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .rail .nav-group {
+    flex: 1;
+    flex-direction: row;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .rail .nav-item {
+    flex: 0 0 44px;
+  }
+
+  .rail-add {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+}
+
+@media (max-width: 440px) {
+  .app-shell {
+    padding: 8px;
+  }
+
+  .app-frame {
+    min-height: calc(100vh - 16px);
+    border-radius: 16px;
+  }
+
+  .sidebar {
+    padding: 12px;
+  }
 }

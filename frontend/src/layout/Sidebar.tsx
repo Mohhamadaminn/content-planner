@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { BrandMark } from "../components/BrandMark";
 import { LogoutIcon } from "../components/icons";
@@ -38,9 +39,9 @@ export function Sidebar() {
 
       <div className="idea-promo">
         <p>ایده‌ای به ذهنت رسید؟</p>
-        <button type="button" className="button button-primary" disabled title="به‌زودی">
+        <Link to="/ideas" className="button button-primary">
           ثبت ایده
-        </button>
+        </Link>
       </div>
     </aside>
   );
