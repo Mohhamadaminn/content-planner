@@ -1,13 +1,14 @@
 import "./illustration.css";
 
-export type Mood = "working" | "thinking" | "confused";
+export type Mood = "working" | "thinking" | "confused" | "happy";
 
 const INK = "var(--color-text)";
 const SKIN = "#f2b98f";
 
 function Person({ mood }: { mood: Mood }) {
-  const woman = mood !== "confused";
-  const shirt = `var(--status-${mood === "working" ? "scripting" : mood === "thinking" ? "planning" : "production"})`;
+  const woman = mood === "working" || mood === "thinking";
+  const SHIRTS = { working: "scripting", thinking: "planning", confused: "production", happy: "ready" };
+  const shirt = `var(--status-${SHIRTS[mood]})`;
 
   return (
     <g>
@@ -58,6 +59,13 @@ export function Illustration({ mood }: { mood: Mood }) {
         <text className="art-float" x="146" y="56" fontSize="44" fontWeight="700" fill={INK}>
           ?
         </text>
+      )}
+      {mood === "happy" && (
+        <g className="art-float" strokeWidth="6" strokeLinecap="round">
+          <path d="M42 46l8 8M38 92h9" stroke="var(--status-planning)" />
+          <path d="M158 46l-8 8M162 92h-9" stroke="var(--color-accent)" />
+          <path d="M100 14v8" stroke="var(--status-editing)" />
+        </g>
       )}
       <path d="M26 150h148" stroke={INK} strokeWidth="3" strokeLinecap="round" />
     </svg>

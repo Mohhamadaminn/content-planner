@@ -1,4 +1,5 @@
 import { Outlet, useMatches } from "react-router";
+import { Toaster } from "../components/Toaster";
 import { IconRail } from "./IconRail";
 import { Sidebar } from "./Sidebar";
 
@@ -21,6 +22,7 @@ export default function AppLayout() {
         <main className="app-main">
           <Outlet />
         </main>
+        <Toaster />
       </div>
     </div>
   );

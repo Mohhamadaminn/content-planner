@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { ApiError, describeError, fieldErrors } from "../api/errors";
 import type { Pillar } from "../api/types";
 import { confirmDialog } from "../components/confirmDialog";
+import { fadeOutDialog } from "../components/dialogMotion";
+import { showToast } from "../components/toast";
 import { SectionError, SectionLoading } from "../dashboard/SectionState";
 import { useResource, type Resource } from "../dashboard/useResource";
 import {
@@ -53,8 +55,16 @@ export function ContentDialog(props: Props) {
     return () => dialog?.close();
   }, []);
 
+  const close = useCallback(async () => {
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.inert) return;
+    await fadeOutDialog(dialog);
+    // The page may have been left while the animation was running.
+    if (dialog.isConnected) onClose();
+  }, [onClose]);
+
   const requestClose = useCallback(async () => {
-    if (busyRef.current) return;
+    if (busyRef.current || dialogRef.current?.inert) return;
     if (dirtyRef.current) {
       const discard = await confirmDialog({
         message: DISCARD_MESSAGE,
@@ -64,8 +74,8 @@ export function ContentDialog(props: Props) {
       });
       if (!discard) return;
     }
-    onClose();
-  }, [onClose]);
+    void close();
+  }, [close]);
 
   return (
     <dialog
@@ -96,7 +106,7 @@ export function ContentDialog(props: Props) {
         </button>
       </header>
       {content.status === "ready" ? (
-        <ContentForm {...props} content={content.data} requestClose={requestClose} dirtyRef={dirtyRef} busyRef={busyRef} />
+        <ContentForm {...props} onClose={() => void close()} content={content.data} requestClose={requestClose} dirtyRef={dirtyRef} busyRef={busyRef} />
       ) : (
         <div className="content-dialog-body">
           {content.status === "loading" ? <SectionLoading /> : <SectionError onRetry={reload} />}
@@ -175,7 +185,7 @@ function ContentForm({
     };
   }
 
-  async function run(action: () => Promise<unknown>) {
+  async function run(action: () => Promise<unknown>, success: string) {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
@@ -184,6 +194,7 @@ function ContentForm({
       await action();
       onChanged();
       onClose();
+      showToast(success);
     } catch (caught) {
       const fields: FormErrors = fieldErrors(caught);
       if (fields.content_pillar) fields.content_pillar = "این دسته‌بندی دیگر در دسترس نیست.";
@@ -218,19 +229,19 @@ function ContentForm({
       return;
     }
     if (contentId === null) {
-      void run(() => createContent(createPayload(values)));
+      void run(() => createContent(createPayload(values)), "محتوا ساخته شد.");
       return;
     }
     const body = patchPayload(initial, values);
     if (Object.keys(body).length === 0) requestClose();
-    else void run(() => updateContent(contentId, body));
+    else void run(() => updateContent(contentId, body), "تغییرات ذخیره شد.");
   }
 
   async function handleDelete() {
     if (contentId === null) return;
     const message = "این محتوا حذف شود؟ امکان بازیابی وجود ندارد.";
     if (!(await confirmDialog({ message, confirmLabel: "حذف محتوا", danger: true }))) return;
-    void run(() => deleteContent(contentId));
+    void run(() => deleteContent(contentId), "محتوا حذف شد.");
   }
 
   function textArea(field: keyof typeof FIELD_LIMITS, label: string, rows: number) {

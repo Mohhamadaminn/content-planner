@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { BoardView } from "../board/BoardView";
 import { FilterBar } from "../board/FilterBar";
 import { useBoard } from "../board/useBoard";
+import { Illustration } from "../components/Illustration";
 import { PlusIcon } from "../components/icons";
 import { CardOpenContext } from "../content/CardOpenContext";
 import { ContentDialog } from "../content/ContentDialog";
@@ -62,6 +63,12 @@ export default function BoardPage() {
 
       {state.status === "loading" && <SectionLoading illustrated />}
       {state.status === "error" && <SectionError illustrated onRetry={retry} />}
+      {state.status === "ready" && Object.values(state.columns).every((cards) => cards.length === 0) && (
+        <div className="art-state">
+          <Illustration mood="thinking" />
+          <p className="section-state">برد خالی است. اولین محتوا را بساز.</p>
+        </div>
+      )}
       {state.status === "ready" && (
         <CardOpenContext.Provider value={setEditingId}>
           <BoardView

@@ -1,5 +1,6 @@
 import type { CalendarItem, Pillar } from "../api/types";
 import { Avatar } from "../components/Avatar";
+import { Illustration } from "../components/Illustration";
 import { formatTime } from "../lib/dates";
 import { contentTypeLabel } from "../lib/labels";
 import { PillarChip } from "./PillarChip";
@@ -9,7 +10,14 @@ import type { Resource } from "./useResource";
 function TodayList({ state, onRetry }: { state: Resource<CalendarItem[]>; onRetry: () => void }) {
   if (state.status === "loading") return <SectionLoading />;
   if (state.status === "error") return <SectionError onRetry={onRetry} />;
-  if (state.data.length === 0) return <p className="section-state">برای امروز چیزی برنامه‌ریزی نشده.</p>;
+  if (state.data.length === 0) {
+    return (
+      <div className="art-state">
+        <Illustration mood="thinking" />
+        <p className="section-state">برای امروز چیزی برنامه‌ریزی نشده.</p>
+      </div>
+    );
+  }
 
   return (
     <ul className="today-list">

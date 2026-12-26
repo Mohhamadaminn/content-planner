@@ -1,4 +1,5 @@
 import "./confirmDialog.css";
+import { fadeOutDialog } from "./dialogMotion";
 
 interface ConfirmOptions {
   message: string;
@@ -38,6 +39,21 @@ export function confirmDialog({ message, confirmLabel, cancelLabel = "انصرا
     cancel.autofocus = true;
     form.append(button(confirmLabel, `button ${danger ? "button-danger" : "button-primary"}`, "confirm"), cancel);
     dialog.append(text, form);
+
+    // Buttons and Escape close with an animation instead of at once.
+    async function finish(value: string) {
+      if (dialog.inert) return;
+      await fadeOutDialog(dialog);
+      dialog.close(value);
+    }
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void finish((event.submitter as HTMLButtonElement | null)?.value ?? "cancel");
+    });
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      void finish("cancel");
+    });
 
     // Leaving the page with the back button means "no".
     const dismiss = () => dialog.close("cancel");
