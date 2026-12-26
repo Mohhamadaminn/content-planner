@@ -4,7 +4,7 @@ import type { BoardCard, ContentStatus } from "../api/types";
 import { formatNumber } from "../lib/format";
 import { statusLabel } from "../lib/labels";
 import { BoardCardItem } from "./BoardCardItem";
-import standingArt from "../assets/illustrations/standing.webp";
+import standingArt from "../assets/illustrations/published.svg";
 import "../components/pickers.css";
 
 /** What a column tells the droppable under the pointer. */
