@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import publishedArt from "../assets/illustrations/stat-published.svg";
+import "../components/scenes.css";
 import { BoardIcon, BulbIcon, CheckIcon, SendIcon } from "../components/icons";
 import type { BoardStats } from "../lib/dashboard";
 import { formatNumber } from "../lib/format";
@@ -13,6 +15,7 @@ function StatCard({
   state,
   onRetry,
   wide = false,
+  art,
 }: {
   tone: Tone;
   icon: ReactNode;
@@ -20,6 +23,7 @@ function StatCard({
   state: Resource<number>;
   onRetry: () => void;
   wide?: boolean;
+  art?: string;
 }) {
   const value = state.status === "ready" ? formatNumber(state.data) : state.status === "loading" ? "…" : "—";
 
@@ -33,6 +37,7 @@ function StatCard({
       <span className="stat-icon">{icon}</span>
       <p className="stat-value">{value}</p>
       <p className="stat-label">{label}</p>
+      {art && <img className="stat-art" src={art} alt="" />}
       {state.status === "error" && (
         <button type="button" className="link-button" onClick={onRetry}>
           تلاش دوباره
@@ -82,6 +87,7 @@ export function StatCards({
         state={mapResource(stats, (s) => s.published)}
         onRetry={onRetryBoard}
         wide
+        art={publishedArt}
       />
     </div>
   );
