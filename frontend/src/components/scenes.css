@@ -21,17 +21,14 @@
 }
 
 .auth-art {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 24px;
   width: 100%;
   max-width: 420px;
 }
 
 .auth-art img {
-  width: 45%;
-  max-height: 130px;
+  display: block;
+  width: 100%;
+  max-height: 220px;
   object-fit: contain;
 }
 
