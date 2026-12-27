@@ -27,6 +27,6 @@ export const MAIN_NAV: NavEntry[] = [
 ];
 
 export const ACCOUNT_NAV: NavEntry[] = [
-  { key: "profile", label: "پروفایل", icon: UserIcon },
-  { key: "settings", label: "تنظیمات", icon: SlidersIcon },
+  { key: "profile", label: "پروفایل", icon: UserIcon, to: "/profile" },
+  { key: "settings", label: "تنظیمات", icon: SlidersIcon, to: "/settings" },
 ];

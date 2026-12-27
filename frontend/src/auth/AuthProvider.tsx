@@ -74,11 +74,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const updateProfile = useCallback(async (changes: Parameters<typeof api.updateProfile>[0]) => {
+    setUser(await api.updateProfile(changes));
+  }, []);
+
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user, login, register, completeOnboarding, logout, retry }),
-    [status, user, login, register, completeOnboarding, logout, retry],
+    () => ({ status, user, login, register, completeOnboarding, updateProfile, logout, retry }),
+    [status, user, login, register, completeOnboarding, updateProfile, logout, retry],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

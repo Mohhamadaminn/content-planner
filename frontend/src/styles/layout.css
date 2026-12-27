@@ -169,17 +169,6 @@
   font-size: 36px;
 }
 
-.avatar-mark {
-  width: 54%;
-  height: 54%;
-}
-
-.avatar[data-avatar="sun"] { background: var(--pastel-butter); color: var(--status-published); }
-.avatar[data-avatar="leaf"] { background: var(--pastel-mint); color: var(--status-ready); }
-.avatar[data-avatar="wave"] { background: var(--pastel-sky); color: var(--status-scripting); }
-.avatar[data-avatar="star"] { background: var(--pastel-peach); color: var(--status-production); }
-.avatar[data-avatar="moon"] { background: var(--pastel-lavender); color: var(--status-planning); }
-.avatar[data-avatar="flower"] { background: var(--pastel-pink); color: #b8407e; }
 
 @media (max-width: 760px) {
   .app-shell {
@@ -281,4 +270,10 @@
   .sidebar {
     padding: 12px;
   }
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
 }

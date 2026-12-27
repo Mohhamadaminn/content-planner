@@ -19,6 +19,7 @@ from .permissions import IsJSONRequest
 from .serializers import (
     LoginSerializer,
     OnboardingSerializer,
+    ProfileSerializer,
     RegisterSerializer,
     UserSerializer,
 )
@@ -99,9 +100,16 @@ class LogoutView(PublicAuthMixin, APIView):
 
 class MeView(RetrieveAPIView):
     serializer_class = UserSerializer
+    parser_classes = [JSONParser]
 
     def get_object(self):
         return self.request.user
+
+    def patch(self, request):
+        serializer = ProfileSerializer(instance=request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        return Response(UserSerializer(user).data)
 
 
 class OnboardingView(GenericAPIView):

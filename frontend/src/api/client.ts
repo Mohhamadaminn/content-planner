@@ -213,6 +213,12 @@ export function createApiClient(options: ApiClientOptions = {}) {
       return request<User>("/auth/me/");
     },
 
+    updateProfile(
+      changes: Partial<Pick<User, "full_name" | "instagram_username" | "home_view" | "avatar">>,
+    ): Promise<User> {
+      return request<User>("/auth/me/", { method: "PATCH", body: changes });
+    },
+
     completeOnboarding(homeView: HomeView, avatar: AvatarPreset): Promise<User> {
       return request<User>("/auth/onboarding/", {
         method: "PATCH",

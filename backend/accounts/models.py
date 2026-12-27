@@ -15,12 +15,18 @@ class User(AbstractUser, TimeStampedModel):
         CALENDAR = "calendar", "Calendar"
 
     class Avatar(models.TextChoices):
-        SUN = "sun", "Sun"
-        LEAF = "leaf", "Leaf"
-        WAVE = "wave", "Wave"
-        STAR = "star", "Star"
-        MOON = "moon", "Moon"
-        FLOWER = "flower", "Flower"
+        FEMALE_1 = "female-1", "Female 1"
+        FEMALE_2 = "female-2", "Female 2"
+        FEMALE_3 = "female-3", "Female 3"
+        FEMALE_4 = "female-4", "Female 4"
+        FEMALE_5 = "female-5", "Female 5"
+        FEMALE_6 = "female-6", "Female 6"
+        MALE_1 = "male-1", "Male 1"
+        MALE_2 = "male-2", "Male 2"
+        MALE_3 = "male-3", "Male 3"
+        MALE_4 = "male-4", "Male 4"
+        MALE_5 = "male-5", "Male 5"
+        MALE_6 = "male-6", "Male 6"
 
     username = None
     first_name = None
@@ -33,7 +39,7 @@ class User(AbstractUser, TimeStampedModel):
     home_view = models.CharField(
         max_length=20, choices=HomeView.choices, default=HomeView.DASHBOARD
     )
-    avatar = models.CharField(max_length=20, choices=Avatar.choices, default=Avatar.SUN)
+    avatar = models.CharField(max_length=20, choices=Avatar.choices, default=Avatar.FEMALE_1)
     onboarding_completed = models.BooleanField(default=True)
 
     USERNAME_FIELD = "email"

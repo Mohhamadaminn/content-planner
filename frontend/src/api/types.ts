@@ -2,7 +2,19 @@ export type ContentStatus = "Planning" | "Scripting" | "Production" | "Editing" 
 export type ContentType = "Reel" | "Carousel" | "Post" | "Story" | "Other";
 export type IdeaStatus = "Raw" | "UnderReview" | "Approved";
 export type HomeView = "dashboard" | "board" | "ideas" | "calendar";
-export type AvatarPreset = "sun" | "leaf" | "wave" | "star" | "moon" | "flower";
+export type AvatarPreset =
+  | "female-1"
+  | "female-2"
+  | "female-3"
+  | "female-4"
+  | "female-5"
+  | "female-6"
+  | "male-1"
+  | "male-2"
+  | "male-3"
+  | "male-4"
+  | "male-5"
+  | "male-6";
 
 /** Lets the UI show a pillar even after it was deleted. */
 export interface PillarSummary {

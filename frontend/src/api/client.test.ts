@@ -69,7 +69,7 @@ describe("api client", () => {
       full_name: "A",
       instagram_username: "",
       home_view: "calendar",
-      avatar: "flower",
+      avatar: "male-3",
       onboarding_completed: true,
     };
     const { client, calls } = setup({
@@ -78,10 +78,10 @@ describe("api client", () => {
     });
     await client.login("a@b.co", "pw");
 
-    await expect(client.completeOnboarding("calendar", "flower")).resolves.toEqual(user);
+    await expect(client.completeOnboarding("calendar", "male-3")).resolves.toEqual(user);
 
     expect(calls[1].headers.Authorization).toBe("Bearer A1");
-    expect(calls[1].body).toEqual({ home_view: "calendar", avatar: "flower" });
+    expect(calls[1].body).toEqual({ home_view: "calendar", avatar: "male-3" });
   });
 
   it("refreshes once on 401 and retries the request", async () => {

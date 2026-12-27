@@ -1,0 +1,40 @@
+.account-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 32px 24px;
+}
+
+.account-card {
+  width: 100%;
+  max-width: 720px;
+  margin: 0;
+}
+
+.account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.account-field input {
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.account-field input[readonly] {
+  color: var(--color-text-muted);
+}
+
+.account-field input:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 1px;
+}

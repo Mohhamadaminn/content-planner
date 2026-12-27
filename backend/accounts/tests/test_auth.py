@@ -51,7 +51,7 @@ class RegisterTests(AuthTestMixin, APITestCase):
             is_staff=True,
             is_superuser=True,
             home_view="calendar",
-            avatar="moon",
+            avatar="female-3",
             onboarding_completed=True,
         )
 
@@ -59,7 +59,7 @@ class RegisterTests(AuthTestMixin, APITestCase):
         self.assertFalse(user.is_staff)
         self.assertFalse(user.is_superuser)
         self.assertEqual(user.home_view, "dashboard")
-        self.assertEqual(user.avatar, "sun")
+        self.assertEqual(user.avatar, "female-1")
         self.assertFalse(user.onboarding_completed)
 
     def test_duplicate_email_is_rejected_case_insensitively(self):
@@ -94,7 +94,7 @@ class RegisterTests(AuthTestMixin, APITestCase):
         user = User.objects.get(email="new@example.com")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(user.home_view, "dashboard")
-        self.assertEqual(user.avatar, "sun")
+        self.assertEqual(user.avatar, "female-1")
         self.assertFalse(user.onboarding_completed)
 
 
@@ -166,7 +166,7 @@ class MeTests(AuthTestMixin, APITestCase):
     def test_onboarding_requires_authentication_and_valid_preferences(self):
         anonymous = self.client.patch(
             url("onboarding"),
-            {"home_view": "board", "avatar": "leaf"},
+            {"home_view": "board", "avatar": "male-1"},
             format="json",
         )
         self.assertEqual(anonymous.status_code, status.HTTP_401_UNAUTHORIZED)
@@ -180,7 +180,7 @@ class MeTests(AuthTestMixin, APITestCase):
         self.assertEqual(invalid.status_code, status.HTTP_400_BAD_REQUEST)
         self.user.refresh_from_db()
         self.assertEqual(self.user.home_view, "dashboard")
-        self.assertEqual(self.user.avatar, "sun")
+        self.assertEqual(self.user.avatar, "female-1")
 
     def test_onboarding_updates_only_authenticated_preferences(self):
         self.client.force_authenticate(self.user)
@@ -189,7 +189,7 @@ class MeTests(AuthTestMixin, APITestCase):
             url("onboarding"),
             {
                 "home_view": "calendar",
-                "avatar": "flower",
+                "avatar": "male-3",
                 "is_staff": True,
                 "onboarding_completed": False,
             },
@@ -198,7 +198,7 @@ class MeTests(AuthTestMixin, APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["home_view"], "calendar")
-        self.assertEqual(response.data["avatar"], "flower")
+        self.assertEqual(response.data["avatar"], "male-3")
         self.assertTrue(response.data["onboarding_completed"])
         self.user.refresh_from_db()
         self.assertFalse(self.user.is_staff)
