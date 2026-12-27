@@ -39,7 +39,7 @@ export function Sidebar() {
 
       <div className="idea-promo">
         <p>ایده‌ای به ذهنت رسید؟</p>
-        <Link to="/ideas" className="button button-primary">
+        <Link to="/ideas?new=1" className="button button-primary">
           ثبت ایده
         </Link>
       </div>

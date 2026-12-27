@@ -1,0 +1,49 @@
+.close-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pastel-butter);
+  color: var(--color-text);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close-button:hover:not(:disabled) {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.close-button:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.close-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.more-fields summary {
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--status-planning);
+  cursor: pointer;
+}
+
+.more-fields[open] summary {
+  margin-bottom: 16px;
+}
+
+.more-fields-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

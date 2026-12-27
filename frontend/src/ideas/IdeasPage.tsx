@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "react-router";
 import { ApiError, describeError, fieldErrors } from "../api/errors";
 import type { ContentType, Idea, IdeaStatus, Pillar } from "../api/types";
+import { CloseButton } from "../components/CloseButton";
 import { confirmDialog } from "../components/confirmDialog";
 import { fadeOutDialog } from "../components/dialogMotion";
 import { Illustration } from "../components/Illustration";
@@ -11,6 +13,7 @@ import { formatNumber } from "../lib/format";
 import { CONTENT_TYPE_LABELS } from "../lib/labels";
 import {
   createIdeaPayload,
+  EMPTY_IDEA_VALUES,
   IDEA_LIMITS,
   ideaValues,
   patchIdeaPayload,
@@ -56,6 +59,15 @@ export default function IdeasPage() {
   const [busy, setBusy] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
   const busyRef = useRef(false);
+  // "?new=1" lets other pages open the quick capture form directly.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const creating = searchParams.get("new") === "1";
+  const activeDialog = dialog ?? (creating ? ({ kind: "edit", idea: null } as const) : null);
+
+  function closeDialog() {
+    setDialog(null);
+    if (creating) setSearchParams({}, { replace: true });
+  }
 
   async function runMutation<T>(action: () => Promise<T>): Promise<T> {
     if (busyRef.current) throw new Error("An idea operation is already in progress.");
@@ -94,7 +106,7 @@ export default function IdeasPage() {
       setPage(1);
     }
     retryIdeas();
-    setDialog(null);
+    closeDialog();
     showToast(idea ? "ایده ویرایش شد." : "ایده ثبت شد.");
   }
 
@@ -229,16 +241,16 @@ export default function IdeasPage() {
         </>
       )}
 
-      {dialog?.kind === "edit" && (
+      {activeDialog?.kind === "edit" && (
         <IdeaDialog
-          idea={dialog.idea}
+          idea={activeDialog.idea}
           pillars={pillars.status === "ready" ? pillars.data : []}
           pillarsLoading={pillars.status === "loading"}
           pillarsError={pillars.status === "error"}
           onRetryPillars={retryPillars}
           busy={busy}
           onSave={saveIdea}
-          onClose={() => setDialog(null)}
+          onClose={closeDialog}
         />
       )}
       {dialog?.kind === "convert" && (
@@ -302,6 +314,10 @@ function IdeaDialog({
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<IdeaFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  // Open from the start only when the idea already has something besides its title.
+  const [showMore, setShowMore] = useState(
+    () => Object.keys(patchIdeaPayload(EMPTY_IDEA_VALUES, { ...initial, title: "" })).length > 0,
+  );
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -367,6 +383,7 @@ function IdeaDialog({
     event.preventDefault();
     const found = validateIdea(values);
     setErrors(found);
+    if (Object.keys(found).some((key) => key !== "title")) setShowMore(true);
     if (Object.keys(found).length) {
       setFormError("خطاهای فرم را بررسی کن.");
       return;
@@ -385,8 +402,15 @@ function IdeaDialog({
         status: fields.status,
         notes: fields.notes,
       });
+      if (Object.entries(fields).some(([key, value]) => key !== "title" && value)) setShowMore(true);
+      // The server may have saved it before the connection broke.
+      const ambiguous = !idea && error instanceof ApiError && (error.status === 0 || error.status >= 500);
       setFormError(
-        Object.values(fields).some(Boolean) ? "خطاهای فرم را بررسی کن." : describeError(error),
+        Object.values(fields).some(Boolean)
+          ? "خطاهای فرم را بررسی کن."
+          : ambiguous
+            ? `${describeError(error)} پیش از تلاش دوباره، فهرست ایده‌ها را بررسی کن.`
+            : describeError(error),
       );
     }
   }
@@ -410,10 +434,13 @@ function IdeaDialog({
     >
       <header className="idea-dialog-head">
         <h2 id="idea-dialog-title">{idea ? "ویرایش ایده" : "ثبت ایده"}</h2>
-        <button type="button" className="link-button" onClick={() => void requestClose()} disabled={busy}>بستن</button>
+        <CloseButton onClick={() => void requestClose()} disabled={busy} />
       </header>
       <form className="form idea-form" onSubmit={(event) => void submit(event)} noValidate>
-        {field("title", "عنوان", <input {...bind("title")} dir="auto" maxLength={IDEA_LIMITS.title} autoFocus />)}
+        {field("title", idea ? "عنوان" : "چی به ذهنت رسید؟", <input {...bind("title")} dir="auto" maxLength={IDEA_LIMITS.title} autoFocus />)}
+        <details className="more-fields" open={showMore} onToggle={(event) => setShowMore(event.currentTarget.open)}>
+          <summary>جزئیات بیشتر</summary>
+          <div className="more-fields-body">
         {field("description", "توضیح", <textarea {...bind("description")} dir="auto" rows={3} maxLength={IDEA_LIMITS.description} />)}
         {field(
           "content_pillar",
@@ -438,6 +465,8 @@ function IdeaDialog({
         </div>
         {field("source", "منبع (اختیاری)", <input {...bind("source")} dir="auto" maxLength={IDEA_LIMITS.source} />)}
         {field("notes", "یادداشت (اختیاری)", <textarea {...bind("notes")} dir="auto" rows={3} maxLength={IDEA_LIMITS.notes} />)}
+          </div>
+        </details>
         {formError && <p className="form-error" role="alert">{formError}</p>}
         <footer className="idea-dialog-foot">
           <button type="submit" className="button button-primary" disabled={busy}>
@@ -519,7 +548,7 @@ function ConvertDialog({
     >
       <header className="idea-dialog-head">
         <h2 id="convert-dialog-title">تبدیل ایده به محتوا</h2>
-        <button type="button" className="link-button" onClick={() => dialogRef.current?.close()}>بستن</button>
+        <CloseButton onClick={() => dialogRef.current?.close()} />
       </header>
       <form className="form idea-form" onSubmit={(event) => void submit(event)} noValidate>
         <p className="convert-idea-title" dir="auto">{idea.title}</p>

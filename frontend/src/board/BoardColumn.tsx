@@ -31,6 +31,7 @@ export function BoardColumn({
   dragDisabled,
   indicator,
   isTarget,
+  showArt,
 }: {
   status: ContentStatus;
   cards: BoardCard[];
@@ -39,6 +40,7 @@ export function BoardColumn({
   dragDisabled: boolean;
   indicator: DropIndicator | null;
   isTarget: boolean;
+  showArt: boolean;
 }) {
   const dropData: ColumnDropData = { type: "column", status };
   const { setNodeRef } = useDroppable({ id: `column-${status}`, data: dropData });
@@ -63,7 +65,7 @@ export function BoardColumn({
           </Fragment>
         ))}
         {indicator && indicator.cardId === null && <DropLine />}
-        {status === "Published" && <img className="scene scene-standing" src={standingArt} alt="" />}
+        {showArt && status === "Published" && <img className="scene scene-standing" src={standingArt} alt="" />}
       </div>
     </section>
   );

@@ -130,6 +130,8 @@ export function BoardView({
     setTarget(null);
   }
 
+  // An empty board already has its own illustration.
+  const boardEmpty = STATUS_ORDER.every((status) => columns[status].length === 0);
   const titleOf = (id: string | number) => findCard(columns, Number(id))?.title ?? "";
 
   return (
@@ -165,6 +167,7 @@ export function BoardView({
                 dragDisabled={dragDisabled}
                 indicator={target?.status === status && status !== "Published" ? target.indicator : null}
                 isTarget={target?.status === status}
+                showArt={!boardEmpty}
               />
             );
           })}

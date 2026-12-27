@@ -173,3 +173,18 @@ a.button.rail-add,
 a.button.button-primary {
   color: var(--color-on-accent);
 }
+
+.new-pillar-toggle {
+  align-self: flex-start;
+}
+
+.new-pillar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.new-pillar-row input {
+  flex: 1;
+  min-width: 140px;
+}

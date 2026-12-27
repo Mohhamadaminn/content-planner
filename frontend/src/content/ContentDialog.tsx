@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, describeError, fieldErrors } from "../api/errors";
 import type { Pillar } from "../api/types";
+import { CloseButton } from "../components/CloseButton";
 import { confirmDialog } from "../components/confirmDialog";
 import { fadeOutDialog } from "../components/dialogMotion";
 import { showToast } from "../components/toast";
+import { createPillar } from "../categories/api";
+import { CATEGORY_LIMITS, createCategoryPayload, EMPTY_CATEGORY, validateCategory } from "../lib/categories";
 import { SectionError, SectionLoading } from "../dashboard/SectionState";
 import { useResource, type Resource } from "../dashboard/useResource";
 import {
@@ -102,9 +105,9 @@ export function ContentDialog(props: Props) {
         {content.status === "ready" && content.data && (
           <span className={`chip bg-${content.data.status.toLowerCase()}`}>{statusLabel(content.data.status)}</span>
         )}
-        <button type="button" className="link-button content-dialog-close" onClick={requestClose}>
-          بستن
-        </button>
+        <span className="content-dialog-close">
+          <CloseButton onClick={requestClose} />
+        </span>
       </header>
       {content.status === "ready" ? (
         <ContentForm {...props} onClose={() => void close()} content={content.data} requestClose={requestClose} dirtyRef={dirtyRef} busyRef={busyRef} />
@@ -161,17 +164,65 @@ function ContentForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [mediaDirty, setMediaDirty] = useState(false);
+  const [showMore, setShowMore] = useState(false);
+  // null while the inline "new category" row is closed.
+  const [newPillar, setNewPillar] = useState<string | null>(null);
+  const [newPillarError, setNewPillarError] = useState<string | null>(null);
+  const [addedPillars, setAddedPillars] = useState<Pillar[]>([]);
   const isPublished = content?.status === "Published";
   const formDirty = Object.keys(patchPayload(initial, values)).length > 0;
-  dirtyRef.current = formDirty || mediaDirty;
+  dirtyRef.current = formDirty || mediaDirty || Boolean(newPillar?.trim());
 
   // The content's own pillar stays selectable even if it was deleted.
   const options = pillars.status === "ready" ? pillars.data.map(({ id, title }) => ({ id, title })) : [];
+  for (const { id, title } of addedPillars) {
+    if (!options.some((option) => option.id === id)) options.push({ id, title });
+  }
   const own = content?.content_pillar_detail;
   if (own && !options.some((option) => option.id === own.id)) {
     options.push({ id: own.id, title: own.is_deleted ? `${own.title} (حذف‌شده)` : own.title });
   }
-  const noPillars = !content && pillars.status === "ready" && pillars.data.length === 0;
+  const noPillars = !content && pillars.status === "ready" && options.length === 0;
+  // A new content with only one possible category gets it without asking.
+  const onlyPillar = !content && options.length === 1 ? String(options[0].id) : "";
+  const effective = values.content_pillar ? values : { ...values, content_pillar: onlyPillar };
+
+  function showHiddenErrors(found: FormErrors) {
+    const visible = ["title", "content_pillar", "content_type"];
+    if (Object.entries(found).some(([key, value]) => value && !visible.includes(key))) setShowMore(true);
+  }
+
+  async function addPillar() {
+    if (busyRef.current || newPillar === null) return;
+    const draft = { ...EMPTY_CATEGORY, title: newPillar };
+    const invalid = validateCategory(draft).title;
+    if (invalid) {
+      setNewPillarError(invalid);
+      return;
+    }
+    busyRef.current = true;
+    setBusy(true);
+    setNewPillarError(null);
+    try {
+      const created = await createPillar(createCategoryPayload(draft));
+      setAddedPillars((previous) => [...previous, created]);
+      setValues((previous) => ({ ...previous, content_pillar: String(created.id) }));
+      setErrors((previous) => ({ ...previous, content_pillar: undefined }));
+      setNewPillar(null);
+      onRetryPillars();
+    } catch (caught) {
+      if (caught instanceof ApiError && (caught.status === 0 || caught.status >= 500)) {
+        // The server may have saved it: reload so it shows up in the list.
+        setNewPillarError(`${describeError(caught)} پیش از تلاش دوباره، فهرست دسته‌بندی‌ها را بررسی کن.`);
+        onRetryPillars();
+      } else {
+        setNewPillarError(fieldErrors(caught).title ?? describeError(caught));
+      }
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
 
   function bind(field: keyof ContentFormValues) {
     return {
@@ -201,6 +252,7 @@ function ContentForm({
       if (fields.content_pillar) fields.content_pillar = "این دسته‌بندی دیگر در دسترس نیست.";
       if (fields.published_at) fields.published_at = "زمان انتشار ذخیره نشد. فرم را ببند و دوباره باز کن.";
       setErrors(fields);
+      showHiddenErrors(fields);
       if (caught instanceof ApiError && caught.status === 404) {
         setFormError(GONE_MESSAGE);
         onChanged();
@@ -219,18 +271,19 @@ function ContentForm({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const found = validate(values, isPublished);
+    const found = validate(effective, isPublished);
     // A half-typed date has an empty value; without this it would be saved as "no date".
     for (const input of event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="datetime-local"]')) {
       if (input.validity.badInput) found[input.name as keyof ContentFormValues] = "تاریخ و ساعت را کامل وارد کن.";
     }
     setErrors(found);
+    showHiddenErrors(found);
     if (Object.keys(found).length > 0) {
       setFormError("خطاهای فرم را بررسی کن.");
       return;
     }
     if (contentId === null) {
-      void run(() => createContent(createPayload(values)), "محتوا ساخته شد.");
+      void run(() => createContent(createPayload(effective)), "محتوا ساخته شد.");
       return;
     }
     const body = patchPayload(initial, values);
@@ -264,13 +317,30 @@ function ContentForm({
     );
   }
 
+  const extraSections = (
+    <>
+          <section className="content-section" aria-labelledby="production-title">
+            <h3 id="production-title">تولید</h3>
+            {textArea("script", "سناریو", 8)}
+            {textArea("notes", "یادداشت", 3)}
+          </section>
+          <section className="content-section" aria-labelledby="publish-title">
+            <h3 id="publish-title">انتشار</h3>
+            {textArea("caption", "کپشن", 4)}
+            {textArea("hashtags", "هشتگ", 2)}
+            {dateField("publish_at", "زمان برنامه‌ریزی‌شده‌ی انتشار")}
+            {isPublished && dateField("published_at", "زمان واقعی انتشار")}
+          </section>
+    </>
+  );
+
   return (
     <>
       <div className="content-dialog-body">
         <form id="content-form" className="form" onSubmit={handleSubmit} noValidate>
           {noPillars && (
             <p className="form-error" role="alert">
-              برای ساخت محتوا اول باید یک دسته‌بندی بسازی.
+              برای ساخت محتوا، اول یک دسته‌بندی بساز.
             </p>
           )}
           {pillars.status === "error" && <SectionError onRetry={onRetryPillars} />}
@@ -281,7 +351,7 @@ function ContentForm({
             </Field>
             <div className="content-row">
               <Field id="content_pillar" label="دسته‌بندی" error={errors.content_pillar}>
-                <select {...bind("content_pillar")}>
+                <select {...bind("content_pillar")} value={effective.content_pillar}>
                   <option value="" disabled hidden>انتخاب کن</option>
                   {options.map((option) => (
                     <option key={option.id} value={option.id}>
@@ -301,20 +371,53 @@ function ContentForm({
                 </select>
               </Field>
             </div>
-            {textArea("description", "توضیح", 3)}
+            {newPillar === null ? (
+              <button type="button" className="link-button new-pillar-toggle" onClick={() => setNewPillar("")} disabled={busy}>
+                + دسته‌بندی جدید
+              </button>
+            ) : (
+              <div className="field">
+                <label htmlFor="content-new-pillar">نام دسته‌بندی جدید</label>
+                <div className="new-pillar-row">
+                  <input
+                    id="content-new-pillar"
+                    value={newPillar}
+                    dir="auto"
+                    maxLength={CATEGORY_LIMITS.title}
+                    autoFocus
+                    onChange={(event) => setNewPillar(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter" && event.key !== "Escape") return;
+                      // Enter must not submit the content, and Escape must not close the dialog.
+                      event.preventDefault();
+                      event.stopPropagation();
+                      if (event.key === "Enter") void addPillar();
+                      else if (!busy) setNewPillar(null);
+                    }}
+                  />
+                  <button type="button" className="button button-primary" onClick={() => void addPillar()} disabled={busy}>
+                    ساخت
+                  </button>
+                  <button type="button" className="button" onClick={() => setNewPillar(null)} disabled={busy}>
+                    لغو
+                  </button>
+                </div>
+                {newPillarError && <span className="field-error" role="alert">{newPillarError}</span>}
+              </div>
+            )}
+            {content && textArea("description", "توضیح", 3)}
           </section>
-          <section className="content-section" aria-labelledby="production-title">
-            <h3 id="production-title">تولید</h3>
-            {textArea("script", "سناریو", 8)}
-            {textArea("notes", "یادداشت", 3)}
-          </section>
-          <section className="content-section" aria-labelledby="publish-title">
-            <h3 id="publish-title">انتشار</h3>
-            {textArea("caption", "کپشن", 4)}
-            {textArea("hashtags", "هشتگ", 2)}
-            {dateField("publish_at", "زمان برنامه‌ریزی‌شده‌ی انتشار")}
-            {isPublished && dateField("published_at", "زمان واقعی انتشار")}
-          </section>
+          {content ? (
+            extraSections
+          ) : (
+            <details className="more-fields" open={showMore} onToggle={(event) => setShowMore(event.currentTarget.open)}>
+              <summary>جزئیات بیشتر</summary>
+              <div className="more-fields-body">
+                {textArea("description", "توضیح", 3)}
+                {extraSections}
+              </div>
+            </details>
+          )}
         </form>
         {contentId !== null && (
           <MediaSection contentId={contentId} onChanged={onChanged} onDirtyChange={setMediaDirty} />
