@@ -38,3 +38,5 @@ export function formatJalaliMonth(date: Date): string {
 export function formatJalaliDay(date: Date): string {
   return `${partsOf(date).day} ${formatJalaliMonth(date)}`;
 }
+
+export const jalaliMonthName = (date: Date): string => partsOf(date).month;

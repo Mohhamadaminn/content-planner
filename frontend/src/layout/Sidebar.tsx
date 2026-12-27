@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { BrandMark } from "../components/BrandMark";
@@ -9,22 +8,10 @@ import { ACCOUNT_NAV, MAIN_NAV } from "./navItems";
 export function Sidebar() {
   const { logout } = useAuth();
   // The ideas page has its own create button.
-  const { pathname } = useLocation();
-  const onIdeasPage = pathname === "/ideas";
-  // Phones only: remembering the page where the menu was opened closes it after navigation.
-  const [openedOn, setOpenedOn] = useState<string | null>(null);
-  const open = openedOn === pathname;
+  const onIdeasPage = useLocation().pathname === "/ideas";
 
   return (
-    <aside className={open ? "sidebar is-open" : "sidebar"}>
-      <button
-        type="button"
-        className="sidebar-toggle"
-        aria-expanded={open}
-        onClick={() => setOpenedOn(open ? null : pathname)}
-      >
-        {open ? "بستن منو" : "☰ منو"}
-      </button>
+    <aside className="sidebar">
       <div className="sidebar-brand">
         <BrandMark />
         <span>نام برنامه</span>

@@ -8,6 +8,7 @@ import { contentTypeLabel, statusLabel } from "../lib/labels";
 import { calendarDayKey, calendarDayNumber, calendarDays, calendarGrid, calendarRange, calendarTitle, calendarWeekday, calendarWeekdays, shiftCalendar, type CalendarView } from "../lib/calendar";
 import { formatDate, formatTime } from "../lib/dates";
 import { formatNumber } from "../lib/format";
+import { jalaliMonthName } from "../lib/jalali";
 import "../styles/calendar.css";
 
 export default function CalendarPage() {
@@ -135,6 +136,7 @@ function CalendarDay({
       <div className="calendar-day-head">
         <span className="calendar-mobile-weekday">{calendarWeekday(date)}</span>
         <time dateTime={date.toISOString()}>{dayNumber}</time>
+        <span className="calendar-mobile-month">{jalaliMonthName(date)}</span>
       </div>
       <ul className="calendar-events" aria-label={`محتواهای ${formatDate(date)}`}>
         {events.map((item) => (

@@ -170,29 +170,7 @@
 }
 
 
-.sidebar-toggle {
-  display: none;
-  min-height: 42px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 24px;
-  background: var(--pastel-butter);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 @media (max-width: 760px) {
-  .sidebar-toggle {
-    display: block;
-  }
-
-  .sidebar:not(.is-open) .nav-group,
-  .sidebar:not(.is-open) .nav-heading {
-    display: none;
-  }
-
   .app-shell {
     padding: 12px;
   }

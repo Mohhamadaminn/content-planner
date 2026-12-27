@@ -209,3 +209,18 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   }
 }
+
+.calendar-mobile-month {
+  display: none;
+}
+
+/* Phones list the days, so the date reads as one phrase: weekday, day, month. */
+@media (max-width: 700px) {
+  .calendar-day-head {
+    justify-content: flex-start;
+  }
+
+  .calendar-mobile-month {
+    display: inline;
+  }
+}

@@ -1,13 +1,9 @@
 import type { DateRange } from "./dates";
 import { formatDate, weekRange } from "./dates";
-import { jalaliMonth, shiftMonth, toDayKey } from "./jalali";
+import { formatJalaliMonth, jalaliMonth, shiftMonth, toDayKey } from "./jalali";
 
 export type CalendarView = "month" | "week";
 
-const monthFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-  month: "long",
-  year: "numeric",
-});
 const weekdayFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
   weekday: "short",
 });
@@ -37,7 +33,7 @@ export function calendarRange(days: Date[]): DateRange {
 }
 
 export function calendarTitle(anchor: Date, view: CalendarView): string {
-  if (view === "month") return monthFormat.format(anchor);
+  if (view === "month") return formatJalaliMonth(anchor);
   const days = calendarDays(anchor, "week");
   return `${formatDate(days[0])} – ${formatDate(days[days.length - 1])}`;
 }

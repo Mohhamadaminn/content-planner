@@ -1,0 +1,139 @@
+.mobile-top,
+.mobile-tabs {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .sidebar,
+  .rail {
+    display: none;
+  }
+
+  .app-main {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-top {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 16px 0;
+  }
+
+  .mobile-account {
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+  }
+
+  .mobile-menu {
+    position: absolute;
+    top: 100%;
+    inset-inline-end: 16px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    min-width: 170px;
+    padding: 8px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-raised);
+    box-shadow: 0 12px 28px rgb(31 42 68 / 0.18);
+  }
+
+  .mobile-menu :is(a, button) {
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+  }
+
+  .mobile-tabs {
+    position: fixed;
+    inset-inline: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr) 72px repeat(2, 1fr);
+    align-items: center;
+    padding: 8px;
+    border-radius: 24px;
+    background: var(--color-surface-raised);
+    box-shadow: 0 6px 24px rgb(31 42 68 / 0.16);
+  }
+
+  .mobile-tabs a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 14px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  .mobile-tabs a:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .mobile-tabs a:nth-child(2) { grid-column: 2; grid-row: 1; }
+  .mobile-tabs a:nth-child(3) { grid-column: 4; grid-row: 1; }
+  .mobile-tabs a:nth-child(4) { grid-column: 5; grid-row: 1; }
+
+  .mobile-tabs a.active {
+    background: var(--pastel-butter);
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  .mobile-tabs a.mobile-add {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: center;
+    width: 56px;
+    height: 56px;
+    margin-top: -28px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 32px;
+  }
+
+  /* The central button already creates ideas. */
+  .ideas-header .button,
+  .ideas-empty .button {
+    display: none;
+  }
+
+  /* Illustrations stay on phones, only smaller. */
+  .app-main .header-art {
+    display: block;
+    height: 64px;
+  }
+}
+
+@media (max-width: 760px) {
+  .mobile-account .avatar-sm {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Messages must not hide behind the bottom bar. */
+  .app-frame .toaster {
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Phones use the whole screen: no frame around the app. */
+@media (max-width: 760px) {
+  .app-shell {
+    padding: 0;
+  }
+
+  .app-shell .app-frame {
+    min-height: 100dvh;
+    border-radius: 0;
+  }
+}

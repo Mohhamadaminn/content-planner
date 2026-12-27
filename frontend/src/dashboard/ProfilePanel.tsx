@@ -8,7 +8,7 @@ import { PillarChip } from "./PillarChip";
 import { SectionError, SectionLoading } from "./SectionState";
 import type { Resource } from "./useResource";
 
-function TodayList({ state, onRetry }: { state: Resource<CalendarItem[]>; onRetry: () => void }) {
+export function TodayList({ state, onRetry }: { state: Resource<CalendarItem[]>; onRetry: () => void }) {
   if (state.status === "loading") return <SectionLoading />;
   if (state.status === "error") return <SectionError onRetry={onRetry} />;
   if (state.data.length === 0) {

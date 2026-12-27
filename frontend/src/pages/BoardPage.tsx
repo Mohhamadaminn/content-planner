@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { BoardView } from "../board/BoardView";
+import { MobileBoard } from "../board/MobileBoard";
+import { useIsPhone } from "../board/useIsPhone";
+import "../board/mobileBoard.css";
 import { FilterBar } from "../board/FilterBar";
 import { useBoard } from "../board/useBoard";
 import { Illustration } from "../components/Illustration";
@@ -19,6 +22,7 @@ export default function BoardPage() {
   // "Today" on the cards is fixed when the page opens, in the browser's timezone.
   const [now] = useState(() => new Date());
   const { state, moveError, dismissMoveError, move, retry, refresh } = useBoard();
+  const isPhone = useIsPhone();
   const [pillars, retryPillars] = useResource(fetchPillars);
   const [pillarId, setPillarId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -77,13 +81,23 @@ export default function BoardPage() {
       )}
       {state.status === "ready" && (
         <CardOpenContext.Provider value={setEditingId}>
-          <BoardView
-            columns={state.columns}
-            windowDays={state.windowDays}
-            pillarId={pillarId}
-            now={now}
-            onMove={move}
-          />
+          {isPhone ? (
+            <MobileBoard
+              columns={state.columns}
+              windowDays={state.windowDays}
+              pillarId={pillarId}
+              now={now}
+              onMove={move}
+            />
+          ) : (
+            <BoardView
+              columns={state.columns}
+              windowDays={state.windowDays}
+              pillarId={pillarId}
+              now={now}
+              onMove={move}
+            />
+          )}
         </CardOpenContext.Provider>
       )}
 
