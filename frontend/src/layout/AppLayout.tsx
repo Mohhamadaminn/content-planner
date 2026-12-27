@@ -1,6 +1,7 @@
 import { Outlet, useMatches } from "react-router";
 import { Toaster } from "../components/Toaster";
 import { IconRail } from "./IconRail";
+import { MobileNav } from "./MobileNav";
 import { Sidebar } from "./Sidebar";
 
 export type NavVariant = "sidebar" | "rail";
@@ -20,6 +21,7 @@ export default function AppLayout() {
       <div className="app-frame">
         {variant === "rail" ? <IconRail /> : <Sidebar />}
         <main className="app-main">
+          <MobileNav />
           <Outlet />
         </main>
         <Toaster />
