@@ -6,7 +6,7 @@ import { confirmDialog } from "../components/confirmDialog";
 import { fadeOutDialog } from "../components/dialogMotion";
 import { showToast } from "../components/toast";
 import { createPillar } from "../categories/api";
-import { CATEGORY_LIMITS, createCategoryPayload, EMPTY_CATEGORY, validateCategory } from "../lib/categories";
+import { createCategoryPayload, EMPTY_CATEGORY, validateCategory } from "../lib/categories";
 import { SectionError, SectionLoading } from "../dashboard/SectionState";
 import { useResource, type Resource } from "../dashboard/useResource";
 import {
@@ -25,8 +25,10 @@ import { formatNumber } from "../lib/format";
 import { CONTENT_TYPE_LABELS, statusLabel } from "../lib/labels";
 import { createContent, deleteContent, fetchContent, updateContent, type ContentDetail } from "./api";
 import { MediaSection } from "./MediaSection";
+import { PillarPicker } from "./PillarPicker";
 import { JalaliDateTime } from "../components/JalaliDateTime";
 import "./content.css";
+import "../components/moreFields.css";
 
 interface Props {
   /** null creates a new content. */
@@ -174,13 +176,13 @@ function ContentForm({
   dirtyRef.current = formDirty || mediaDirty || Boolean(newPillar?.trim());
 
   // The content's own pillar stays selectable even if it was deleted.
-  const options = pillars.status === "ready" ? pillars.data.map(({ id, title }) => ({ id, title })) : [];
-  for (const { id, title } of addedPillars) {
-    if (!options.some((option) => option.id === id)) options.push({ id, title });
+  const options = pillars.status === "ready" ? pillars.data.map(({ id, title, color }) => ({ id, title, color })) : [];
+  for (const { id, title, color } of addedPillars) {
+    if (!options.some((option) => option.id === id)) options.push({ id, title, color });
   }
   const own = content?.content_pillar_detail;
   if (own && !options.some((option) => option.id === own.id)) {
-    options.push({ id: own.id, title: own.is_deleted ? `${own.title} (حذف‌شده)` : own.title });
+    options.push({ id: own.id, title: own.is_deleted ? `${own.title} (حذف‌شده)` : own.title, color: own.color });
   }
   const noPillars = !content && pillars.status === "ready" && options.length === 0;
   // A new content with only one possible category gets it without asking.
@@ -192,13 +194,13 @@ function ContentForm({
     if (Object.entries(found).some(([key, value]) => value && !visible.includes(key))) setShowMore(true);
   }
 
-  async function addPillar() {
-    if (busyRef.current || newPillar === null) return;
+  async function addPillar(): Promise<boolean> {
+    if (busyRef.current || newPillar === null) return false;
     const draft = { ...EMPTY_CATEGORY, title: newPillar };
     const invalid = validateCategory(draft).title;
     if (invalid) {
       setNewPillarError(invalid);
-      return;
+      return false;
     }
     busyRef.current = true;
     setBusy(true);
@@ -210,6 +212,7 @@ function ContentForm({
       setErrors((previous) => ({ ...previous, content_pillar: undefined }));
       setNewPillar(null);
       onRetryPillars();
+      return true;
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 0 || caught.status >= 500)) {
         // The server may have saved it: reload so it shows up in the list.
@@ -218,6 +221,7 @@ function ContentForm({
       } else {
         setNewPillarError(fieldErrors(caught).title ?? describeError(caught));
       }
+      return false;
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -351,14 +355,21 @@ function ContentForm({
             </Field>
             <div className="content-row">
               <Field id="content_pillar" label="دسته‌بندی" error={errors.content_pillar}>
-                <select {...bind("content_pillar")} value={effective.content_pillar}>
-                  <option value="" disabled hidden>انتخاب کن</option>
-                  {options.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.title}
-                    </option>
-                  ))}
-                </select>
+                <PillarPicker
+                  id="content-content_pillar"
+                  options={options}
+                  value={effective.content_pillar}
+                  invalid={Boolean(errors.content_pillar)}
+                  busy={busy}
+                  draft={newPillar}
+                  draftError={newPillarError}
+                  onDraftChange={(draft) => {
+                    setNewPillar(draft);
+                    setNewPillarError(null);
+                  }}
+                  onSelect={(value) => bind("content_pillar").onChange({ target: { value } })}
+                  onCreate={addPillar}
+                />
               </Field>
               <Field id="content_type" label="نوع محتوا" error={errors.content_type}>
                 <select {...bind("content_type")}>
@@ -371,47 +382,13 @@ function ContentForm({
                 </select>
               </Field>
             </div>
-            {newPillar === null ? (
-              <button type="button" className="link-button new-pillar-toggle" onClick={() => setNewPillar("")} disabled={busy}>
-                + دسته‌بندی جدید
-              </button>
-            ) : (
-              <div className="field">
-                <label htmlFor="content-new-pillar">نام دسته‌بندی جدید</label>
-                <div className="new-pillar-row">
-                  <input
-                    id="content-new-pillar"
-                    value={newPillar}
-                    dir="auto"
-                    maxLength={CATEGORY_LIMITS.title}
-                    autoFocus
-                    onChange={(event) => setNewPillar(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter" && event.key !== "Escape") return;
-                      // Enter must not submit the content, and Escape must not close the dialog.
-                      event.preventDefault();
-                      event.stopPropagation();
-                      if (event.key === "Enter") void addPillar();
-                      else if (!busy) setNewPillar(null);
-                    }}
-                  />
-                  <button type="button" className="button button-primary" onClick={() => void addPillar()} disabled={busy}>
-                    ساخت
-                  </button>
-                  <button type="button" className="button" onClick={() => setNewPillar(null)} disabled={busy}>
-                    لغو
-                  </button>
-                </div>
-                {newPillarError && <span className="field-error" role="alert">{newPillarError}</span>}
-              </div>
-            )}
             {content && textArea("description", "توضیح", 3)}
           </section>
           {content ? (
             extraSections
           ) : (
             <details className="more-fields" open={showMore} onToggle={(event) => setShowMore(event.currentTarget.open)}>
-              <summary>جزئیات بیشتر</summary>
+              <summary><span>جزئیات بیشتر</span></summary>
               <div className="more-fields-body">
                 {textArea("description", "توضیح", 3)}
                 {extraSections}

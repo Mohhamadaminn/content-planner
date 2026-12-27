@@ -1,0 +1,49 @@
+.more-fields summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.more-fields summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-fields summary::before,
+.more-fields summary::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--color-border);
+}
+
+.more-fields summary span {
+  padding: 6px 18px;
+  border-radius: 20px;
+  background: var(--pastel-butter);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.more-fields summary span::after {
+  content: " ▾";
+}
+
+.more-fields[open] summary span::after {
+  content: " ▴";
+}
+
+.more-fields summary:focus-visible span {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.more-fields[open] summary {
+  margin-bottom: 16px;
+}
+
+.more-fields-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

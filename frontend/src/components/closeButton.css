@@ -29,21 +29,3 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
-
-.more-fields summary {
-  width: fit-content;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--status-planning);
-  cursor: pointer;
-}
-
-.more-fields[open] summary {
-  margin-bottom: 16px;
-}
-
-.more-fields-body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}

@@ -39,6 +39,7 @@ import {
   updatePillar,
 } from "./api";
 import "./categories.css";
+import "../components/moreFields.css";
 import headerArt from "../assets/illustrations/categories-header.svg";
 import "../components/scenes.css";
 import "../components/pickers.css";
@@ -470,7 +471,7 @@ function CategoryDialog({
           open={showMore || Boolean(errors.description)}
           onToggle={(event) => setShowMore(event.currentTarget.open)}
         >
-          <summary>توضیح (اختیاری)</summary>
+          <summary><span>توضیح (اختیاری)</span></summary>
           <div className="more-fields-body">
             {field(
               "description",

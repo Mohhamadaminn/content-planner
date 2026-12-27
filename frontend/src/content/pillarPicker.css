@@ -1,0 +1,90 @@
+.pillar-picker {
+  position: relative;
+}
+
+.pillar-picker-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 16px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pillar-picker-trigger[data-invalid] {
+  border-color: var(--status-production);
+}
+
+.pillar-picker-panel {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: 0 12px 28px rgb(31 42 68 / 0.18);
+}
+
+.pillar-picker-panel ul {
+  max-height: 180px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.pillar-picker-option,
+.pillar-picker-add {
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.pillar-picker-option:hover,
+.pillar-picker-option[aria-pressed="true"],
+.pillar-picker-add:hover {
+  background: var(--pastel-butter);
+}
+
+.pillar-picker-add {
+  border-top: 1px solid var(--color-border);
+  font-weight: 700;
+}
+
+.pillar-picker-create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pillar-picker-create input {
+  flex: 1 1 120px;
+}
+
+.pillar-picker-create .button {
+  padding-inline: 16px;
+}
+
+.pillar-picker :is(button, input):focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 1px;
+}

@@ -24,6 +24,7 @@ import {
 import { fetchPillars } from "../categories/api";
 import { deleteIdea, fetchIdeas, createIdea, updateIdea, convertIdea } from "./api";
 import "./ideas.css";
+import "../components/moreFields.css";
 
 const STATUSES: { value: IdeaStatus | ""; label: string }[] = [
   { value: "", label: "همه‌ی ایده‌ها" },
@@ -140,6 +141,9 @@ export default function IdeasPage() {
   const totalPages =
     ideas.status === "ready" ? Math.max(1, Math.ceil(ideas.data.count / 20)) : 1;
 
+  // With no ideas at all, the empty state holds the only create button.
+  const noIdeas = ideas.status === "ready" && filter === "" && ideas.data.results.length === 0;
+
   return (
     <div className="ideas-page">
       <header className="ideas-header">
@@ -147,14 +151,16 @@ export default function IdeasPage() {
           <h1>ایده‌ها</h1>
           <p>ایده‌ها را ثبت کن، مرتب کن و برای تولید به محتوا تبدیل کن.</p>
         </div>
-        <button
-          type="button"
-          className="button button-primary"
-          onClick={() => setDialog({ kind: "edit", idea: null })}
-          disabled={busy}
-        >
-          ثبت ایده
-        </button>
+        {!noIdeas && (
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={() => setDialog({ kind: "edit", idea: null })}
+            disabled={busy}
+          >
+            ثبت ایده
+          </button>
+        )}
       </header>
 
       {pageError && <p className="form-error" role="alert">{pageError}</p>}
@@ -183,15 +189,19 @@ export default function IdeasPage() {
         <section className="ideas-empty">
           <Illustration mood="thinking" />
           <h2>ایده‌ای در این فهرست نیست</h2>
-          <p>ایده‌ی تازه‌ای ثبت کن تا بعدا به محتوای آماده تبدیلش کنی.</p>
-          <button
-            type="button"
-            className="button button-primary"
-            onClick={() => setDialog({ kind: "edit", idea: null })}
-            disabled={busy}
-          >
-            ثبت اولین ایده
-          </button>
+          {noIdeas && (
+            <>
+              <p>ایده‌ی تازه‌ای ثبت کن تا بعدا به محتوای آماده تبدیلش کنی.</p>
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={() => setDialog({ kind: "edit", idea: null })}
+                disabled={busy}
+              >
+                ثبت اولین ایده
+              </button>
+            </>
+          )}
         </section>
       ) : (
         <>
@@ -439,7 +449,7 @@ function IdeaDialog({
       <form className="form idea-form" onSubmit={(event) => void submit(event)} noValidate>
         {field("title", idea ? "عنوان" : "چی به ذهنت رسید؟", <input {...bind("title")} dir="auto" maxLength={IDEA_LIMITS.title} autoFocus />)}
         <details className="more-fields" open={showMore} onToggle={(event) => setShowMore(event.currentTarget.open)}>
-          <summary>جزئیات بیشتر</summary>
+          <summary><span>جزئیات بیشتر</span></summary>
           <div className="more-fields-body">
         {field("description", "توضیح", <textarea {...bind("description")} dir="auto" rows={3} maxLength={IDEA_LIMITS.description} />)}
         {field(
