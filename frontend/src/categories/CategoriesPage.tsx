@@ -150,6 +150,9 @@ export default function CategoriesPage() {
   const titleOf = (id: string | number) =>
     items.find((category) => category.id === Number(id))?.title ?? "";
 
+  // The empty state has its own illustration and create button.
+  const noCategories = categories.status === "ready" && items.length === 0;
+
   return (
     <div className="categories-page">
       <header className="categories-header">
@@ -157,15 +160,17 @@ export default function CategoriesPage() {
           <h1>دسته‌بندی‌ها</h1>
           <p>دسته‌بندی‌های محتوا را مدیریت و مرتب کن.</p>
         </div>
-        <img className="header-art" src={headerArt} alt="" />
-        <button
-          type="button"
-          className="button button-primary"
-          onClick={() => setDialog({ pillar: null, key: "new" })}
-          disabled={busy}
-        >
-          دسته‌بندی جدید
-        </button>
+        {categories.status === "ready" && !noCategories && <img className="header-art" src={headerArt} alt="" />}
+        {!noCategories && (
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={() => setDialog({ pillar: null, key: "new" })}
+            disabled={busy}
+          >
+            دسته‌بندی جدید
+          </button>
+        )}
       </header>
 
       {pageError && <p className="form-error categories-error" role="alert">{pageError}</p>}
