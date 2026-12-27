@@ -13,6 +13,7 @@ import {
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, describeError, fieldErrors } from "../api/errors";
 import type { Pillar } from "../api/types";
+import { CloseButton } from "../components/CloseButton";
 import { confirmDialog } from "../components/confirmDialog";
 import { fadeOutDialog } from "../components/dialogMotion";
 import { showToast } from "../components/toast";
@@ -38,6 +39,7 @@ import {
   updatePillar,
 } from "./api";
 import "./categories.css";
+import "../components/moreFields.css";
 import headerArt from "../assets/illustrations/categories-header.svg";
 import "../components/scenes.css";
 import "../components/pickers.css";
@@ -312,6 +314,7 @@ function CategoryDialog({
   const closingRef = useRef(false);
   const [initial] = useState(() => categoryValues(pillar));
   const [values, setValues] = useState(initial);
+  const [showMore, setShowMore] = useState(pillar !== null);
   const [errors, setErrors] = useState<CategoryFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -393,6 +396,9 @@ function CategoryDialog({
       });
       if (error instanceof ApiError && error.status === 404) {
         setFormError("این دسته‌بندی دیگر وجود ندارد.");
+      } else if (!pillar && error instanceof ApiError && (error.status === 0 || error.status >= 500)) {
+        // The server may have saved it before the connection broke.
+        setFormError(`${describeError(error)} پیش از تلاش دوباره، فهرست دسته‌بندی‌ها را بررسی کن.`);
       } else {
         setFormError(
           Object.values(apiFields).some(Boolean)
@@ -432,25 +438,13 @@ function CategoryDialog({
     >
       <header className="category-dialog-head">
         <h2 id="category-dialog-title">{pillar ? "ویرایش دسته‌بندی" : "دسته‌بندی جدید"}</h2>
-        <button
-          type="button"
-          className="link-button"
-          onClick={() => void requestClose()}
-          disabled={busy}
-        >
-          بستن
-        </button>
+        <CloseButton onClick={() => void requestClose()} disabled={busy} />
       </header>
       <form className="form category-form" onSubmit={handleSubmit} noValidate>
         {field(
           "title",
           "عنوان",
           <input {...bind("title")} dir="auto" maxLength={CATEGORY_LIMITS.title} autoFocus={!pillar} />,
-        )}
-        {field(
-          "description",
-          "توضیح",
-          <textarea {...bind("description")} dir="auto" rows={4} maxLength={CATEGORY_LIMITS.description} />,
         )}
         <div className="field">
           <span id="category-color-label">رنگ (اختیاری)</span>
@@ -472,6 +466,20 @@ function CategoryDialog({
           </div>
           {errors.color && <span className="field-error">{errors.color}</span>}
         </div>
+        <details
+          className="more-fields"
+          open={showMore || Boolean(errors.description)}
+          onToggle={(event) => setShowMore(event.currentTarget.open)}
+        >
+          <summary><span>توضیح (اختیاری)</span></summary>
+          <div className="more-fields-body">
+            {field(
+              "description",
+              "توضیح",
+              <textarea {...bind("description")} dir="auto" rows={4} maxLength={CATEGORY_LIMITS.description} />,
+            )}
+          </div>
+        </details>
         {formError && <p className="form-error" role="alert">{formError}</p>}
         <footer className="category-dialog-foot">
           <button type="submit" className="button button-primary" disabled={busy}>

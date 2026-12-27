@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { BrandMark } from "../components/BrandMark";
 import { LogoutIcon } from "../components/icons";
@@ -7,6 +7,8 @@ import { ACCOUNT_NAV, MAIN_NAV } from "./navItems";
 
 export function Sidebar() {
   const { logout } = useAuth();
+  // The ideas page has its own create button.
+  const onIdeasPage = useLocation().pathname === "/ideas";
 
   return (
     <aside className="sidebar">
@@ -37,12 +39,14 @@ export function Sidebar() {
         </button>
       </nav>
 
-      <div className="idea-promo">
-        <p>ایده‌ای به ذهنت رسید؟</p>
-        <Link to="/ideas" className="button button-primary">
-          ثبت ایده
-        </Link>
-      </div>
+      {!onIdeasPage && (
+        <div className="idea-promo">
+          <p>ایده‌ای به ذهنت رسید؟</p>
+          <Link to="/ideas?new=1" className="button button-primary">
+            ثبت ایده
+          </Link>
+        </div>
+      )}
     </aside>
   );
 }

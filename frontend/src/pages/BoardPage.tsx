@@ -31,6 +31,9 @@ export default function BoardPage() {
     if (creating) setSearchParams({}, { replace: true });
   }
 
+  const boardEmpty =
+    state.status === "ready" && Object.values(state.columns).every((cards) => cards.length === 0);
+
   let subtitle = "کارت‌ها را بکش و رها کن";
   if (state.status === "ready") {
     subtitle =
@@ -46,7 +49,7 @@ export default function BoardPage() {
           <h1>برد تولید</h1>
           <p className="board-subtitle">{subtitle}</p>
         </div>
-        <img className="header-art" src={boardArt} alt="" />
+        {state.status === "ready" && !boardEmpty && <img className="header-art" src={boardArt} alt="" />}
         <button type="button" className="button button-primary" onClick={() => setSearchParams({ new: "1" })}>
           <PlusIcon size={18} />
           محتوای جدید
@@ -66,7 +69,7 @@ export default function BoardPage() {
 
       {state.status === "loading" && <SectionLoading illustrated />}
       {state.status === "error" && <SectionError illustrated onRetry={retry} />}
-      {state.status === "ready" && Object.values(state.columns).every((cards) => cards.length === 0) && (
+      {boardEmpty && (
         <div className="art-state">
           <Illustration mood="thinking" />
           <p className="section-state">برد خالی است. اولین محتوا را بساز.</p>

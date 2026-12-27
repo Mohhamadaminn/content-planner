@@ -1,5 +1,4 @@
 import {
-  closestCorners,
   DndContext,
   DragOverlay,
   KeyboardSensor,
@@ -19,6 +18,7 @@ import { formatNumber } from "../lib/format";
 import type { CardDropData } from "./BoardCardItem";
 import { BoardCardOverlay } from "./BoardCardItem";
 import { BoardColumn, type ColumnDropData, type DropIndicator } from "./BoardColumn";
+import { boardCollision } from "./collision";
 
 interface DropTarget {
   status: ContentStatus;
@@ -130,12 +130,14 @@ export function BoardView({
     setTarget(null);
   }
 
+  // An empty board already has its own illustration.
+  const boardEmpty = STATUS_ORDER.every((status) => columns[status].length === 0);
   const titleOf = (id: string | number) => findCard(columns, Number(id))?.title ?? "";
 
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={boardCollision(columns)}
       onDragStart={handleDragStart}
       onDragMove={handleDragMove}
       onDragEnd={handleDragEnd}
@@ -165,6 +167,7 @@ export function BoardView({
                 dragDisabled={dragDisabled}
                 indicator={target?.status === status && status !== "Published" ? target.indicator : null}
                 isTarget={target?.status === status}
+                showArt={!boardEmpty}
               />
             );
           })}

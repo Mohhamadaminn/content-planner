@@ -31,6 +31,7 @@ export function BoardColumn({
   dragDisabled,
   indicator,
   isTarget,
+  showArt,
 }: {
   status: ContentStatus;
   cards: BoardCard[];
@@ -39,12 +40,14 @@ export function BoardColumn({
   dragDisabled: boolean;
   indicator: DropIndicator | null;
   isTarget: boolean;
+  showArt: boolean;
 }) {
   const dropData: ColumnDropData = { type: "column", status };
   const { setNodeRef } = useDroppable({ id: `column-${status}`, data: dropData });
 
   return (
     <section
+      ref={setNodeRef}
       className={`board-column bg-${status.toLowerCase()}${isTarget ? " is-target" : ""}`}
       aria-label={statusLabel(status)}
     >
@@ -54,7 +57,7 @@ export function BoardColumn({
         <span className="board-column-count">{formatNumber(cards.length)}</span>
       </header>
       {note && <p className="board-column-note">{note}</p>}
-      <div ref={setNodeRef} className="board-column-body">
+      <div className="board-column-body">
         {cards.map((card) => (
           <Fragment key={card.id}>
             {indicator?.cardId === card.id && !indicator.after && <DropLine />}
@@ -63,7 +66,7 @@ export function BoardColumn({
           </Fragment>
         ))}
         {indicator && indicator.cardId === null && <DropLine />}
-        {status === "Published" && <img className="scene scene-standing" src={standingArt} alt="" />}
+        {showArt && status === "Published" && <img className="scene scene-standing" src={standingArt} alt="" />}
       </div>
     </section>
   );

@@ -169,7 +169,6 @@
   outline: 3px solid var(--color-text);
 }
 
-a.button.rail-add,
 a.button.button-primary {
   color: var(--color-on-accent);
 }
