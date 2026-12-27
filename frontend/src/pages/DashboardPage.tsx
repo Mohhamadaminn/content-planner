@@ -48,7 +48,7 @@ export default function DashboardPage() {
 
         <GreetingCard
           name={name}
-          avatar={user?.avatar ?? "sun"}
+          avatar={user?.avatar ?? "female-1"}
           plan={mapResource(calendar, (items) => weekPlan(items, clock.now, clock.week))}
           reviewIdeas={ideasUnderReview}
         />
@@ -64,7 +64,7 @@ export default function DashboardPage() {
       <ProfilePanel
         name={name}
         email={user?.email ?? ""}
-        avatar={user?.avatar ?? "sun"}
+        avatar={user?.avatar ?? "female-1"}
         today={mapResource(calendar, (items) => todayItems(items, clock.day))}
         pillars={pillars}
         onRetryToday={retryCalendar}

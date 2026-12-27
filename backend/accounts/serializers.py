@@ -31,6 +31,22 @@ class OnboardingSerializer(serializers.ModelSerializer):
         fields = ("home_view", "avatar")
 
 
+class ProfileSerializer(serializers.ModelSerializer):
+    """The only fields users may change themselves; email and password are not among them."""
+
+    class Meta:
+        model = User
+        fields = ("full_name", "instagram_username", "home_view", "avatar")
+
+    def update(self, instance, validated_data):
+        for name, value in validated_data.items():
+            setattr(instance, name, value)
+        # Writing only the sent columns keeps concurrent edits of other fields.
+        if validated_data:
+            instance.save(update_fields=[*validated_data, "updated_at"])
+        return instance
+
+
 class RegisterSerializer(serializers.ModelSerializer):
     # Declared explicitly: the default unique validator is case-sensitive.
     email = serializers.EmailField(max_length=254)

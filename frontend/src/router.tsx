@@ -10,6 +10,8 @@ import LoginPage from "./pages/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import RegisterPage from "./pages/RegisterPage";
+import ProfilePage from "./pages/ProfilePage";
+import SettingsPage from "./pages/SettingsPage";
 
 export const router = createBrowserRouter([
   {
@@ -23,6 +25,8 @@ export const router = createBrowserRouter([
           { path: "/board", element: <BoardPage />, handle: { nav: "rail" } },
           { path: "/ideas", element: <IdeasPage /> },
           { path: "/calendar", element: <CalendarPage /> },
+          { path: "/profile", element: <ProfilePage /> },
+          { path: "/settings", element: <SettingsPage /> },
           { path: "/categories", element: <CategoriesPage /> },
         ],
       },
