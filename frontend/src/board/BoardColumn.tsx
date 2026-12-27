@@ -47,6 +47,7 @@ export function BoardColumn({
 
   return (
     <section
+      ref={setNodeRef}
       className={`board-column bg-${status.toLowerCase()}${isTarget ? " is-target" : ""}`}
       aria-label={statusLabel(status)}
     >
@@ -56,7 +57,7 @@ export function BoardColumn({
         <span className="board-column-count">{formatNumber(cards.length)}</span>
       </header>
       {note && <p className="board-column-note">{note}</p>}
-      <div ref={setNodeRef} className="board-column-body">
+      <div className="board-column-body">
         {cards.map((card) => (
           <Fragment key={card.id}>
             {indicator?.cardId === card.id && !indicator.after && <DropLine />}

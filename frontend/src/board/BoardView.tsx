@@ -1,5 +1,4 @@
 import {
-  closestCorners,
   DndContext,
   DragOverlay,
   KeyboardSensor,
@@ -19,6 +18,7 @@ import { formatNumber } from "../lib/format";
 import type { CardDropData } from "./BoardCardItem";
 import { BoardCardOverlay } from "./BoardCardItem";
 import { BoardColumn, type ColumnDropData, type DropIndicator } from "./BoardColumn";
+import { boardCollision } from "./collision";
 
 interface DropTarget {
   status: ContentStatus;
@@ -137,7 +137,7 @@ export function BoardView({
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={boardCollision(columns)}
       onDragStart={handleDragStart}
       onDragMove={handleDragMove}
       onDragEnd={handleDragEnd}
