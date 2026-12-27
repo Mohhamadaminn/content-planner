@@ -125,3 +125,15 @@
     bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Phones use the whole screen: no frame around the app. */
+@media (max-width: 760px) {
+  .app-shell {
+    padding: 0;
+  }
+
+  .app-shell .app-frame {
+    min-height: 100dvh;
+    border-radius: 0;
+  }
+}

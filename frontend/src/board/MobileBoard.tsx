@@ -1,4 +1,4 @@
-import { useContext, useRef, useState } from "react";
+import { useContext, useState } from "react";
 import type { BoardCard, ContentStatus } from "../api/types";
 import { confirmDialog } from "../components/confirmDialog";
 import { showToast } from "../components/toast";
@@ -7,8 +7,9 @@ import { STATUS_ORDER, type Columns } from "../lib/board";
 import { formatNumber } from "../lib/format";
 import { STATUS_LABELS } from "../lib/labels";
 import { CardContent } from "./BoardCardItem";
+import publishedArt from "../assets/illustrations/published.svg";
 
-/** Phone view: one stage at a time, and buttons instead of dragging. */
+/** Phone view: one stage at a time, and a menu instead of dragging. */
 export function MobileBoard({ columns, windowDays, pillarId, now, onMove }: {
   columns: Columns;
   windowDays: number;
@@ -20,18 +21,11 @@ export function MobileBoard({ columns, windowDays, pillarId, now, onMove }: {
   const [stage, setStage] = useState<ContentStatus>(
     () => STATUS_ORDER.find((status) => columns[status].length > 0) ?? "Planning",
   );
-  const lastMove = useRef(0);
   const visible = (status: ContentStatus) =>
     pillarId === null ? columns[status] : columns[status].filter((card) => card.content_pillar === pillarId);
-  const position = STATUS_ORDER.indexOf(stage);
-  const previous = STATUS_ORDER[position - 1];
-  const next = STATUS_ORDER[position + 1];
   const cards = visible(stage);
 
   async function move(card: BoardCard, to: ContentStatus) {
-    // The next card slides under the finger: ignore an accidental second tap.
-    if (Date.now() - lastMove.current < 500) return;
-    lastMove.current = Date.now();
     if (card.status === "Published") {
       const confirmed = await confirmDialog({
         message: "با خارج‌کردن از «منتشرشده»، زمان انتشار واقعی پاک می‌شود. ادامه می‌دهی؟",
@@ -62,20 +56,25 @@ export function MobileBoard({ columns, windowDays, pillarId, now, onMove }: {
           <button type="button" className="mobile-card-open" onClick={() => open(card.id)}>
             <CardContent card={card} now={now} />
           </button>
-          <div className="mobile-card-moves">
-            {next && (
-              <button type="button" className="mobile-next" onClick={() => void move(card, next)}>
-                برو به {STATUS_LABELS[next]}
-              </button>
-            )}
-            {previous && (
-              <button type="button" onClick={() => void move(card, previous)}>
-                برگشت
-              </button>
-            )}
-          </div>
+          {/* A native select opens the phone's own menu. */}
+          <select
+            className="mobile-move"
+            aria-label={`انتقال «${card.title}» به مرحله‌ی دیگر`}
+            value=""
+            onChange={(event) => void move(card, event.target.value as ContentStatus)}
+          >
+            <option value="" disabled>
+              انتقال
+            </option>
+            {STATUS_ORDER.filter((status) => status !== card.status).map((status) => (
+              <option key={status} value={status}>
+                {STATUS_LABELS[status]}
+              </option>
+            ))}
+          </select>
         </article>
       ))}
+      {stage === "Published" && <img className="mobile-board-art" src={publishedArt} alt="" />}
     </div>
   );
 }

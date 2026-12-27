@@ -3,7 +3,7 @@ import { ApiError, describeError } from "../api/errors";
 import { showToast } from "../components/toast";
 import { createIdea } from "../ideas/api";
 import { createIdeaPayload, EMPTY_IDEA_VALUES, IDEA_LIMITS } from "../lib/ideaForm";
-import art from "../assets/illustrations/published.svg";
+import art from "../assets/illustrations/categories.svg";
 import "./mobileToday.css";
 
 export function MobileToday({ date, summary, onCreated, children }: {

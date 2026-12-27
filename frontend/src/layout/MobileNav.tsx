@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { Avatar } from "../components/Avatar";
 import "./mobileNav.css";
+import "./mobilePages.css";
 
 const TABS = [
   { to: "/", label: "امروز" },
