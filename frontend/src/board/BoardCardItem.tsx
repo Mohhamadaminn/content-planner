@@ -14,7 +14,7 @@ export interface CardDropData {
   cardId: number;
 }
 
-function CardContent({ card, now }: { card: BoardCard; now: Date }) {
+export function CardContent({ card, now }: { card: BoardCard; now: Date }) {
   // A published card shows when it went out, every other one when it is planned.
   const dateText = formatCardDate((card.status === "Published" ? card.published_at : card.publish_at) ?? "", now);
 
