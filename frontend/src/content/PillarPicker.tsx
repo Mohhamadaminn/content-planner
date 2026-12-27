@@ -81,8 +81,8 @@ export function PillarPicker({ id, options, value, invalid, busy, draft, draftEr
         data-invalid={invalid || undefined}
         onClick={() => (open ? close() : setOpen(true))}
       >
-        <span id={`${id}-value`}>{selected ? <PillarChip {...selected} /> : "انتخاب کن"}</span>
-        <span className="pillar-picker-arrow" aria-hidden="true">▾</span>
+        <span id={`${id}-value`} className="pillar-picker-value">{selected ? <PillarChip {...selected} /> : "انتخاب کن"}</span>
+        <span className="pillar-picker-arrow" aria-hidden="true" />
       </button>
       {open && (
         <div className="pillar-picker-panel">

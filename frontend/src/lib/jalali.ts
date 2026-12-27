@@ -20,3 +20,21 @@ export function toDayKey(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
+
+const dateParts = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { day: "numeric", month: "long", year: "numeric" });
+
+/** The part order of the locale data differs between browsers, so it is fixed here. */
+function partsOf(date: Date) {
+  const parts = dateParts.formatToParts(date);
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+  return { day: get("day"), month: get("month"), year: get("year") };
+}
+
+export function formatJalaliMonth(date: Date): string {
+  const { month, year } = partsOf(date);
+  return `${month} ${year}`;
+}
+
+export function formatJalaliDay(date: Date): string {
+  return `${partsOf(date).day} ${formatJalaliMonth(date)}`;
+}

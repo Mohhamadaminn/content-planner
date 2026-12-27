@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { jalaliMonth, shiftMonth, toDayKey } from "../lib/jalali";
+import { formatJalaliDay, formatJalaliMonth, jalaliMonth, shiftMonth, toDayKey } from "../lib/jalali";
 import "./pickers.css";
 
 const WEEKDAYS = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
-const title = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { month: "long", year: "numeric" });
 const dayNumber = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { day: "numeric" });
 
 /** A Persian calendar. The value keeps the "YYYY-MM-DDTHH:mm" format of datetime-local. */
@@ -19,12 +18,12 @@ export function JalaliDateTime({ id, value, onChange }: { id: string; value: str
     <div className="jalali">
       <div className="jalali-row">
         <button type="button" id={id} className="jalali-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {selected ? `${dayNumber.format(selected)} ${title.format(selected)}` : "انتخاب تاریخ"}
+          {selected ? formatJalaliDay(selected) : "انتخاب تاریخ"}
         </button>
         {day && (
           <>
             <input type="time" dir="ltr" aria-label="ساعت" value={time} onChange={(e) => e.target.value && onChange(`${day}T${e.target.value}`)} />
-            <button type="button" className="link-button" onClick={() => onChange("")}>پاک‌کردن</button>
+            <button type="button" className="jalali-clear" onClick={() => onChange("")}>پاک‌کردن</button>
           </>
         )}
       </div>
@@ -32,7 +31,7 @@ export function JalaliDateTime({ id, value, onChange }: { id: string; value: str
         <div className="jalali-panel">
           <div className="jalali-head">
             <button type="button" className="link-button" onClick={() => setView(shiftMonth(view, -1))}>ماه قبل</button>
-            <strong aria-live="polite">{title.format(view)}</strong>
+            <strong aria-live="polite">{formatJalaliMonth(view)}</strong>
             <button type="button" className="link-button" onClick={() => setView(shiftMonth(view, 1))}>ماه بعد</button>
           </div>
           <div className="jalali-grid">
