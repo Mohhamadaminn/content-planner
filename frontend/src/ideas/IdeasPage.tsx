@@ -132,9 +132,9 @@ export default function IdeasPage() {
   }
 
   async function convert(idea: Idea, contentType: ContentType, pillarId: number) {
-    await runMutation(() => convertIdea(idea.id, contentType, pillarId));
+    const content = await runMutation(() => convertIdea(idea.id, contentType, pillarId));
     setDialog(null);
-    showToast("محتوا از ایده ساخته شد.");
+    showToast("ایده به برد تولید اضافه شد.", { label: "مشاهده در برد", to: `/board?highlight=${content.id}` });
   }
 
   const visiblePillars = pillars.status === "ready" ? pillars.data : [];
