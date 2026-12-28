@@ -79,9 +79,25 @@ export function Toaster() {
           <span>{toast.message}</span>
           {toast.action && (
             <>
-              <Link className="button button-primary" to={toast.action.to} onClick={() => setLeaving(true)}>
-                {toast.action.label}
-              </Link>
+              {"to" in toast.action ? (
+                <Link className="button button-primary" to={toast.action.to} onClick={() => setLeaving(true)}>
+                  {toast.action.label}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="button button-primary"
+                  // Disabled while leaving, so that it cannot run twice.
+                  disabled={leaving}
+                  onClick={() => {
+                    const { onClick } = toast.action as { onClick: () => void };
+                    setLeaving(true);
+                    onClick();
+                  }}
+                >
+                  {toast.action.label}
+                </button>
+              )}
               <CloseButton onClick={() => setLeaving(true)} />
             </>
           )}

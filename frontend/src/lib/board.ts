@@ -11,6 +11,25 @@ export const STATUS_ORDER: ContentStatus[] = [
 
 export type Columns = Record<ContentStatus, BoardCard[]>;
 
+const NEXT_STEPS: Record<ContentStatus, { to: ContentStatus; label: string } | null> = {
+  Planning: { to: "Scripting", label: "انتقال به سناریو" },
+  Scripting: { to: "Production", label: "انتقال به تولید" },
+  Production: { to: "Editing", label: "انتقال به تدوین" },
+  Editing: { to: "Ready", label: "انتقال به آماده‌ی انتشار" },
+  Ready: { to: "Published", label: "ثبت به‌عنوان منتشرشده" },
+  Published: null,
+};
+
+/** The stage that follows, or null for the last one and for unknown values. */
+export function nextStep(status: ContentStatus): { to: ContentStatus; label: string } | null {
+  return NEXT_STEPS[status] ?? null;
+}
+
+/** A ready card whose planned publish time has come. */
+export function isPublishDue(card: BoardCard, now: Date): boolean {
+  return card.status === "Ready" && card.publish_at !== null && new Date(card.publish_at) <= now;
+}
+
 /** Every status gets a column, even if the server sent none for it. */
 export function toColumns(board: BoardResponse): Columns {
   const columns = Object.fromEntries(STATUS_ORDER.map((status) => [status, [] as BoardCard[]])) as Columns;

@@ -1,7 +1,5 @@
-export interface ToastAction {
-  label: string;
-  to: string;
-}
+/** A link, or a button that runs something. */
+export type ToastAction = { label: string; to: string } | { label: string; onClick: () => void };
 
 type Listener = (message: string, action?: ToastAction) => void;
 

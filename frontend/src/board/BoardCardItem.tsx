@@ -6,6 +6,7 @@ import { CardOpenContext } from "../content/CardOpenContext";
 import { PillarChip } from "../dashboard/PillarChip";
 import { formatCardDate } from "../lib/dates";
 import { formatNumber } from "../lib/format";
+import { NextStepButton } from "./NextStepButton";
 import { contentTypeLabel } from "../lib/labels";
 
 /** What a card tells the droppable under the pointer. */
@@ -82,6 +83,7 @@ export function BoardCardItem({ card, now, dragDisabled }: { card: BoardCard; no
       >
         <CardContent card={card} now={now} />
       </article>
+      <NextStepButton card={card} now={now} />
       <button type="button" className="board-card-edit" aria-label={`ویرایش «${card.title}»`} onClick={() => open(card.id)}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />

@@ -6,6 +6,8 @@ import { useIsPhone } from "../board/useIsPhone";
 import "../board/mobileBoard.css";
 import { FilterBar } from "../board/FilterBar";
 import { useBoard } from "../board/useBoard";
+import { NextStepContext } from "../board/NextStepContext";
+import { useNextStep } from "../board/useNextStep";
 import { Illustration } from "../components/Illustration";
 import { showToast } from "../components/toast";
 import { PlusIcon } from "../components/icons";
@@ -22,7 +24,8 @@ import "../components/scenes.css";
 export default function BoardPage() {
   // "Today" on the cards is fixed when the page opens, in the browser's timezone.
   const [now] = useState(() => new Date());
-  const { state, moveError, dismissMoveError, move, retry, refresh } = useBoard();
+  const { state, moveError, dismissMoveError, move, retry, refresh, statusOf } = useBoard();
+  const nextStepActions = useNextStep(state.status === "ready" ? state.columns : null, move, statusOf);
   const isPhone = useIsPhone();
   const [pillars, retryPillars] = useResource(fetchPillars);
   const [pillarId, setPillarId] = useState<number | null>(null);
@@ -109,6 +112,7 @@ export default function BoardPage() {
       )}
       {state.status === "ready" && (
         <CardOpenContext.Provider value={setEditingId}>
+          <NextStepContext.Provider value={nextStepActions}>
           {isPhone ? (
             <MobileBoard
               columns={state.columns}
@@ -127,6 +131,7 @@ export default function BoardPage() {
               onMove={move}
             />
           )}
+          </NextStepContext.Provider>
         </CardOpenContext.Provider>
       )}
 
