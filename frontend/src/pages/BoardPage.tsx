@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { BoardView } from "../board/BoardView";
 import { MobileBoard } from "../board/MobileBoard";
@@ -7,6 +7,7 @@ import "../board/mobileBoard.css";
 import { FilterBar } from "../board/FilterBar";
 import { useBoard } from "../board/useBoard";
 import { Illustration } from "../components/Illustration";
+import { showToast } from "../components/toast";
 import { PlusIcon } from "../components/icons";
 import { CardOpenContext } from "../content/CardOpenContext";
 import { ContentDialog } from "../content/ContentDialog";
@@ -29,6 +30,33 @@ export default function BoardPage() {
   // In the URL, so that other pages and the icon rail can open the create form.
   const [searchParams, setSearchParams] = useSearchParams();
   const creating = searchParams.get("new") === "1";
+  // "?highlight=<id>" points out one card, for example right after an idea became a content.
+  const highlightParam = Number(searchParams.get("highlight"));
+  const highlightId = Number.isSafeInteger(highlightParam) && highlightParam > 0 ? highlightParam : null;
+  const ready = state.status === "ready";
+  // The pillar filter could hide the card.
+  if (highlightId !== null && pillarId !== null) setPillarId(null);
+
+  useEffect(() => {
+    if (highlightId === null || !ready || pillarId !== null) return;
+    const card = document.querySelector(`[data-card-id="${highlightId}"]`);
+    if (card) {
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      card.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center", inline: "center" });
+      card.setAttribute("data-highlight", "");
+      setTimeout(() => card.removeAttribute("data-highlight"), 4000);
+    } else {
+      showToast("این محتوا روی برد پیدا نشد.");
+    }
+    // Used once, so that a reload does not highlight it again.
+    setSearchParams(
+      (current) => {
+        current.delete("highlight");
+        return current;
+      },
+      { replace: true },
+    );
+  }, [highlightId, ready, pillarId, setSearchParams]);
 
   function closeDialog() {
     setEditingId(null);
@@ -86,6 +114,7 @@ export default function BoardPage() {
               columns={state.columns}
               windowDays={state.windowDays}
               pillarId={pillarId}
+              highlightId={highlightId}
               now={now}
               onMove={move}
             />

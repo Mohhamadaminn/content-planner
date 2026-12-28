@@ -173,6 +173,12 @@
   touch-action: manipulation;
 }
 
+.board-card[data-highlight] {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  background: var(--pastel-butter);
+}
+
 .board-card.is-draggable {
   cursor: grab;
 }

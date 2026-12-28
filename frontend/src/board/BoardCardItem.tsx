@@ -71,6 +71,7 @@ export function BoardCardItem({ card, now, dragDisabled }: { card: BoardCard; no
     <div className="board-card-wrap">
       <article
         ref={setNodeRef}
+        data-card-id={card.id}
         className={`board-card stripe-${card.status.toLowerCase()}${drag.isDragging ? " is-dragging" : ""}${
           dragDisabled ? "" : " is-draggable"
         }`}

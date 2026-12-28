@@ -20,6 +20,64 @@
   font-weight: 700;
 }
 
+.toast.has-action {
+  position: relative;
+  flex-wrap: wrap;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.toast.has-action .button {
+  text-decoration: none;
+}
+
+.toast-ring {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.toast-ring rect {
+  fill: none;
+  stroke: var(--color-accent);
+  /* Half of the stroke is clipped, so 3px stays visible. */
+  stroke-width: 6px;
+  stroke-dasharray: 1;
+  animation: toast-ring var(--toast-time) linear forwards;
+}
+
+.toast.is-paused .toast-ring rect {
+  animation-play-state: paused;
+}
+
+@keyframes toast-ring {
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Hover or keyboard focus: the box stands out and the countdown line fades away. */
+.toast.has-action.is-paused {
+  scale: 1.04;
+  border-color: var(--color-accent);
+  box-shadow: 0 18px 40px rgb(31 42 68 / 0.28);
+}
+
+.toast.is-paused .toast-ring,
+.toast.is-leaving .toast-ring {
+  opacity: 0;
+}
+
+.toast.is-leaving {
+  opacity: 0;
+  translate: -64px 0;
+  pointer-events: none;
+}
+
 .toast .art {
   width: 72px;
 }
@@ -28,7 +86,19 @@
   .toast {
     transition:
       opacity 200ms ease,
-      translate 200ms ease;
+      translate 200ms ease,
+      scale 250ms ease,
+      border-color 250ms ease,
+      box-shadow 250ms ease;
+
+    .toast-ring {
+      transition: opacity 250ms ease;
+    }
+
+    &.is-leaving {
+      transition-duration: 400ms;
+      transition-timing-function: ease-in;
+    }
 
     @starting-style {
       opacity: 0;

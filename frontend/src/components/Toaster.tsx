@@ -1,28 +1,90 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Link } from "react-router";
+import { CloseButton } from "./CloseButton";
 import { Illustration } from "./Illustration";
-import { onToast } from "./toast";
+import { onToast, type ToastAction } from "./toast";
 import "./toast.css";
 
 const VISIBLE_MS = 3000;
+// A toast with a link needs time to be read and clicked.
+const ACTION_VISIBLE_MS = 8000;
+// Matches the exit transition in toast.css.
+const EXIT_MS = 400;
 
 export function Toaster() {
-  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
+  const [toast, setToast] = useState<{ id: number; message: string; action?: ToastAction } | null>(null);
+  // Hover and keyboard focus keep a toast with a link on screen.
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
+  const [leaving, setLeaving] = useState(false);
+  // What is left of the current toast's time, so that a pause does not restart it.
+  const clock = useRef({ id: 0, left: 0 });
 
-  useEffect(() => onToast((message) => setToast({ id: Date.now(), message })), []);
+  useEffect(
+    () =>
+      onToast((message, action) => {
+        setHovered(false);
+        setFocused(false);
+        setLeaving(false);
+        setToast({ id: Date.now(), message, action });
+      }),
+    [],
+  );
 
   useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), VISIBLE_MS);
+    if (!toast || paused || leaving) return;
+    if (clock.current.id !== toast.id) {
+      clock.current = { id: toast.id, left: toast.action ? ACTION_VISIBLE_MS : VISIBLE_MS };
+    }
+    const current = clock.current;
+    const started = Date.now();
+    const timer = setTimeout(() => setLeaving(true), current.left);
+    return () => {
+      clearTimeout(timer);
+      current.left -= Date.now() - started;
+    };
+  }, [toast, paused, leaving]);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => {
+      setToast(null);
+      setLeaving(false);
+    }, EXIT_MS);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [leaving]);
 
   // The live region stays mounted, so screen readers announce new messages.
   return (
     <div className="toaster" role="status">
       {toast && (
-        <div key={toast.id} className="toast">
+        <div
+          key={toast.id}
+          className={`toast${toast.action ? " has-action" : ""}${paused ? " is-paused" : ""}${leaving ? " is-leaving" : ""}`}
+          onPointerEnter={toast.action ? () => setHovered(true) : undefined}
+          onPointerLeave={() => setHovered(false)}
+          onFocus={toast.action ? () => setFocused(true) : undefined}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+          }}
+        >
+          {toast.action && (
+            // A line around the box that runs out together with the toast's time.
+            <svg className="toast-ring" aria-hidden="true" style={{ "--toast-time": `${ACTION_VISIBLE_MS}ms` } as CSSProperties}>
+              <rect width="100%" height="100%" rx="24" pathLength="1" />
+            </svg>
+          )}
           <Illustration mood="happy" />
           <span>{toast.message}</span>
+          {toast.action && (
+            <>
+              <Link className="button button-primary" to={toast.action.to} onClick={() => setLeaving(true)}>
+                {toast.action.label}
+              </Link>
+              <CloseButton onClick={() => setLeaving(true)} />
+            </>
+          )}
         </div>
       )}
     </div>

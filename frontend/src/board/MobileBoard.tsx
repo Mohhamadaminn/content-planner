@@ -3,17 +3,18 @@ import type { BoardCard, ContentStatus } from "../api/types";
 import { confirmDialog } from "../components/confirmDialog";
 import { showToast } from "../components/toast";
 import { CardOpenContext } from "../content/CardOpenContext";
-import { STATUS_ORDER, type Columns } from "../lib/board";
+import { findCard, STATUS_ORDER, type Columns } from "../lib/board";
 import { formatNumber } from "../lib/format";
 import { STATUS_LABELS } from "../lib/labels";
 import { CardContent } from "./BoardCardItem";
 import publishedArt from "../assets/illustrations/published.svg";
 
 /** Phone view: one stage at a time, and a menu instead of dragging. */
-export function MobileBoard({ columns, windowDays, pillarId, now, onMove }: {
+export function MobileBoard({ columns, windowDays, pillarId, highlightId, now, onMove }: {
   columns: Columns;
   windowDays: number;
   pillarId: number | null;
+  highlightId: number | null;
   now: Date;
   onMove: (cardId: number, toStatus: ContentStatus, toIndex: number) => void;
 }) {
@@ -21,6 +22,13 @@ export function MobileBoard({ columns, windowDays, pillarId, now, onMove }: {
   const [stage, setStage] = useState<ContentStatus>(
     () => STATUS_ORDER.find((status) => columns[status].length > 0) ?? "Planning",
   );
+  // Open the stage of the highlighted card. Adjusted during render, so the card exists when the page looks for it.
+  const [shownHighlight, setShownHighlight] = useState<number | null>(null);
+  if (highlightId !== shownHighlight) {
+    setShownHighlight(highlightId);
+    const target = highlightId === null ? undefined : findCard(columns, highlightId);
+    if (target) setStage(target.status);
+  }
   const visible = (status: ContentStatus) =>
     pillarId === null ? columns[status] : columns[status].filter((card) => card.content_pillar === pillarId);
   const cards = visible(stage);
@@ -52,7 +60,7 @@ export function MobileBoard({ columns, windowDays, pillarId, now, onMove }: {
       {stage === "Published" && <p className="section-state">{formatNumber(windowDays)} روز اخیر</p>}
       {cards.length === 0 && <p className="section-state">در این مرحله چیزی نیست.</p>}
       {cards.map((card) => (
-        <article key={card.id} className={`board-card stripe-${card.status.toLowerCase()}`}>
+        <article key={card.id} data-card-id={card.id} className={`board-card stripe-${card.status.toLowerCase()}`}>
           <button type="button" className="mobile-card-open" onClick={() => open(card.id)}>
             <CardContent card={card} now={now} />
           </button>

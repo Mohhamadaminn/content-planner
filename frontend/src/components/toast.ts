@@ -1,9 +1,14 @@
-type Listener = (message: string) => void;
+export interface ToastAction {
+  label: string;
+  to: string;
+}
+
+type Listener = (message: string, action?: ToastAction) => void;
 
 let listener: Listener | null = null;
 
-export function showToast(message: string): void {
-  listener?.(message);
+export function showToast(message: string, action?: ToastAction): void {
+  listener?.(message, action);
 }
 
 export function onToast(next: Listener): () => void {
