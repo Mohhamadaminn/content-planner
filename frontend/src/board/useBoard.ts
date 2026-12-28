@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "../api/errors";
 import type { ContentStatus } from "../api/types";
 import { fetchBoard } from "../dashboard/api";
-import { moveInColumns, toColumns, type Columns } from "../lib/board";
+import { findCard, moveInColumns, toColumns, type Columns } from "../lib/board";
 import { moveContent } from "./api";
 
 export type BoardState =
@@ -95,7 +95,13 @@ export function useBoard() {
     void load();
   }, [commit, load]);
 
+  /** The latest status of a card, or undefined once the board is left. */
+  const statusOf = useCallback((cardId: number) => {
+    const current = stateRef.current;
+    return mounted.current && current.status === "ready" ? findCard(current.columns, cardId)?.status : undefined;
+  }, []);
+
   const dismissMoveError = useCallback(() => setMoveError(null), []);
 
-  return { state, moveError, dismissMoveError, move, retry, refresh: load };
+  return { state, moveError, dismissMoveError, move, retry, refresh: load, statusOf };
 }

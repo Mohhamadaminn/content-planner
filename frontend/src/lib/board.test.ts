@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BoardCard, BoardResponse, ContentStatus } from "../api/types";
-import { activeCount, dropIndex, findCard, moveInColumns, toColumns, type Columns } from "./board";
+import { activeCount, dropIndex, findCard, isPublishDue, moveInColumns, nextStep, toColumns, type Columns } from "./board";
 
 const NOW = new Date(2026, 11, 23, 12, 0);
 
@@ -131,5 +131,27 @@ describe("moveInColumns", () => {
     const before = JSON.stringify(columns);
     moveInColumns(columns, 2, "Scripting", 0, NOW);
     expect(JSON.stringify(columns)).toBe(before);
+  });
+});
+
+describe("nextStep", () => {
+  it("walks the stages in order and stops at Published", () => {
+    expect(nextStep("Planning")?.to).toBe("Scripting");
+    expect(nextStep("Scripting")?.to).toBe("Production");
+    expect(nextStep("Production")?.to).toBe("Editing");
+    expect(nextStep("Editing")?.to).toBe("Ready");
+    expect(nextStep("Ready")?.to).toBe("Published");
+    expect(nextStep("Published")).toBeNull();
+  });
+});
+
+describe("isPublishDue", () => {
+  const at = (date: Date, status: ContentStatus = "Ready") => ({ ...card(1, status), publish_at: date.toISOString() });
+
+  it("is true only for a ready card whose planned time has come", () => {
+    expect(isPublishDue(at(new Date(2026, 11, 23, 11, 0)), NOW)).toBe(true);
+    expect(isPublishDue(at(new Date(2026, 11, 23, 13, 0)), NOW)).toBe(false);
+    expect(isPublishDue(at(new Date(2026, 11, 22), "Editing"), NOW)).toBe(false);
+    expect(isPublishDue(card(1, "Ready"), NOW)).toBe(false);
   });
 });

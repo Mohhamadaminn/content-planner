@@ -7,6 +7,7 @@ import { findCard, STATUS_ORDER, type Columns } from "../lib/board";
 import { formatNumber } from "../lib/format";
 import { STATUS_LABELS } from "../lib/labels";
 import { CardContent } from "./BoardCardItem";
+import { NextStepButton } from "./NextStepButton";
 import publishedArt from "../assets/illustrations/published.svg";
 
 /** Phone view: one stage at a time, and a menu instead of dragging. */
@@ -80,6 +81,7 @@ export function MobileBoard({ columns, windowDays, pillarId, highlightId, now, o
               </option>
             ))}
           </select>
+          <NextStepButton card={card} now={now} />
         </article>
       ))}
       {stage === "Published" && <img className="mobile-board-art" src={publishedArt} alt="" />}
