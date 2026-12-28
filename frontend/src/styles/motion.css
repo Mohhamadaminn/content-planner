@@ -129,3 +129,78 @@
 .content-dialog-body {
   overscroll-behavior: contain;
 }
+
+/* Content arrives softly instead of popping in. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Opacity only: a moving page would shift the fixed elements inside it. */
+  .app-main > div:not(.mobile-top),
+  .art-state,
+  .section-state,
+  .idea-card,
+  .pillar-picker-create {
+    transition: opacity 250ms ease;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .board-card:not(.is-overlay) {
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  /* "More details" opens and closes smoothly where the browser supports it. */
+  .more-fields {
+    interpolate-size: allow-keywords;
+  }
+
+  .more-fields::details-content {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+    transition:
+      height 250ms var(--ease-out),
+      opacity 200ms ease,
+      content-visibility 250ms allow-discrete;
+  }
+
+  .more-fields[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+
+  .more-fields summary {
+    transition: margin var(--motion-base) ease;
+  }
+
+  .pillar-picker-option,
+  .pillar-picker-add,
+  .jalali-grid button,
+  .swatch,
+  .mobile-menu :is(a, button),
+  .mobile-tabs a {
+    transition:
+      background-color var(--motion-base) ease,
+      color var(--motion-base) ease,
+      box-shadow var(--motion-base) ease;
+  }
+}
+
+/* Older browsers cannot animate <details> itself; fade its content in instead. */
+@supports not selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .more-fields[open] .more-fields-body {
+      animation: more-fields-in 200ms ease;
+    }
+  }
+}
+
+@keyframes more-fields-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
