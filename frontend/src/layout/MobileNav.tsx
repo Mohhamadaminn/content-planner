@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { Avatar } from "../components/Avatar";
+import { Reveal } from "../components/Reveal";
 import "./mobileNav.css";
 import "./mobilePages.css";
 
@@ -37,7 +38,7 @@ export function MobileNav() {
         >
           <Avatar avatar={user?.avatar ?? "female-1"} size="sm" />
         </button>
-        {open && (
+        <Reveal open={open} variant="pop">
           <nav className="mobile-menu" aria-label="حساب">
             {MENU.map((item) => (
               <Link key={item.to} to={item.to} onClick={() => setOpenedOn(null)}>
@@ -48,7 +49,7 @@ export function MobileNav() {
               خروج
             </button>
           </nav>
-        )}
+        </Reveal>
       </div>
       <nav className="mobile-tabs" aria-label="منوی اصلی">
         {TABS.map((tab) => (

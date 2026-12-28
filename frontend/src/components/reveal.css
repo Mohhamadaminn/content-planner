@@ -1,0 +1,58 @@
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    animation: reveal-open 200ms var(--ease-out);
+  }
+
+  .reveal-collapse > .reveal-inner {
+    min-height: 0;
+    overflow: clip;
+    /* Room for focus outlines. */
+    overflow-clip-margin: 6px;
+  }
+
+  .reveal-collapse.is-closing {
+    animation: reveal-close 200ms ease-in forwards;
+  }
+
+  .reveal-pop > .reveal-inner > * {
+    animation: reveal-pop-in 200ms var(--ease-out);
+  }
+
+  .reveal-pop.is-closing > .reveal-inner > * {
+    animation: reveal-pop-out 200ms ease-in forwards;
+  }
+}
+
+.reveal.is-closing {
+  pointer-events: none;
+}
+
+@keyframes reveal-open {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes reveal-close {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes reveal-pop-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes reveal-pop-out {
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}

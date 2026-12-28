@@ -1,3 +1,4 @@
+import { Reveal } from "../components/Reveal";
 import { useEffect, useRef, useState } from "react";
 import { PillarChip } from "../dashboard/PillarChip";
 import { CATEGORY_LIMITS } from "../lib/categories";
@@ -84,7 +85,7 @@ export function PillarPicker({ id, options, value, invalid, busy, draft, draftEr
         <span id={`${id}-value`} className="pillar-picker-value">{selected ? <PillarChip {...selected} /> : "انتخاب کن"}</span>
         <span className="pillar-picker-arrow" aria-hidden="true" />
       </button>
-      {open && (
+      <Reveal open={open} variant="pop">
         <div className="pillar-picker-panel">
           <ul>
             {options.map((option) => (
@@ -133,7 +134,7 @@ export function PillarPicker({ id, options, value, invalid, busy, draft, draftEr
             </div>
           )}
         </div>
-      )}
+      </Reveal>
     </div>
   );
 }

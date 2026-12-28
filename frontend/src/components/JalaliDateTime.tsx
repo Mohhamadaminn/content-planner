@@ -1,3 +1,4 @@
+import { Reveal } from "./Reveal";
 import { useState } from "react";
 import { formatJalaliDay, formatJalaliMonth, jalaliMonth, shiftMonth, toDayKey } from "../lib/jalali";
 import "./pickers.css";
@@ -27,7 +28,7 @@ export function JalaliDateTime({ id, value, onChange }: { id: string; value: str
           </>
         )}
       </div>
-      {open && (
+      <Reveal open={open}>
         <div className="jalali-panel">
           <div className="jalali-head">
             <button type="button" className="link-button" onClick={() => setView(shiftMonth(view, -1))}>ماه قبل</button>
@@ -47,7 +48,7 @@ export function JalaliDateTime({ id, value, onChange }: { id: string; value: str
             })}
           </div>
         </div>
-      )}
+      </Reveal>
     </div>
   );
 }

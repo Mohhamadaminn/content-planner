@@ -96,7 +96,6 @@ export default function IdeasPage() {
   async function saveIdea(idea: Idea | null, values: IdeaFormValues) {
     const payload = idea ? patchIdeaPayload(ideaValues(idea), values) : createIdeaPayload(values);
     if (idea && Object.keys(payload).length === 0) {
-      setDialog(null);
       return;
     }
     await runMutation(() =>
@@ -107,7 +106,6 @@ export default function IdeasPage() {
       setPage(1);
     }
     retryIdeas();
-    closeDialog();
     showToast(idea ? "ایده ویرایش شد." : "ایده ثبت شد.");
   }
 
@@ -133,7 +131,6 @@ export default function IdeasPage() {
 
   async function convert(idea: Idea, contentType: ContentType, pillarId: number) {
     const content = await runMutation(() => convertIdea(idea.id, contentType, pillarId));
-    setDialog(null);
     showToast("ایده به برد تولید اضافه شد.", { label: "مشاهده در برد", to: `/board?highlight=${content.id}` });
   }
 
@@ -400,6 +397,7 @@ function IdeaDialog({
     }
     try {
       await onSave(idea, values);
+      await close();
     } catch (error) {
       const fields = fieldErrors(error);
       setErrors({
@@ -523,6 +521,13 @@ function ConvertDialog({
     return () => dialog?.close();
   }, []);
 
+  async function close() {
+    const dialog = dialogRef.current;
+    if (!dialog?.open || dialog.inert) return;
+    await fadeOutDialog(dialog);
+    dialog.close();
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsedPillar = Number(pillarId);
@@ -533,6 +538,7 @@ function ConvertDialog({
     setError(null);
     try {
       await onConvert(idea, contentType, parsedPillar);
+      await close();
     } catch (caught) {
       const fields = fieldErrors(caught);
       setError(
@@ -550,7 +556,7 @@ function ConvertDialog({
       aria-labelledby="convert-dialog-title"
       onCancel={(event) => {
         event.preventDefault();
-        dialogRef.current?.close();
+        if (!busy) void close();
       }}
       onClose={() => {
         if (!dialogRef.current?.open) onClose();
@@ -558,7 +564,7 @@ function ConvertDialog({
     >
       <header className="idea-dialog-head">
         <h2 id="convert-dialog-title">تبدیل ایده به محتوا</h2>
-        <CloseButton onClick={() => dialogRef.current?.close()} />
+        <CloseButton onClick={() => void close()} disabled={busy} />
       </header>
       <form className="form idea-form" onSubmit={(event) => void submit(event)} noValidate>
         <p className="convert-idea-title" dir="auto">{idea.title}</p>
@@ -581,7 +587,7 @@ function ConvertDialog({
           <button type="submit" className="button button-primary" disabled={busy || pillarsLoading || pillarsError || pillars.length === 0}>
             {busy ? "در حال ساخت…" : "ساخت محتوا"}
           </button>
-          <button type="button" className="button" onClick={() => dialogRef.current?.close()} disabled={busy}>انصراف</button>
+          <button type="button" className="button" onClick={() => void close()} disabled={busy}>انصراف</button>
         </footer>
       </form>
     </dialog>
