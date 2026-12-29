@@ -301,15 +301,6 @@
   font-weight: 700;
 }
 
-.profile-email {
-  max-width: 100%;
-  margin: 0;
-  overflow: hidden;
-  font-size: 14px;
-  color: var(--color-text-muted);
-  text-overflow: ellipsis;
-}
-
 .today-list {
   display: flex;
   flex-direction: column;

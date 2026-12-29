@@ -53,7 +53,6 @@ function PillarList({ state, onRetry }: { state: Resource<Pillar[]>; onRetry: ()
 
 export function ProfilePanel({
   name,
-  email,
   avatar,
   today,
   pillars,
@@ -61,7 +60,6 @@ export function ProfilePanel({
   onRetryPillars,
 }: {
   name: string;
-  email: string;
   avatar: AvatarPreset;
   today: Resource<CalendarItem[]>;
   pillars: Resource<Pillar[]>;
@@ -74,9 +72,6 @@ export function ProfilePanel({
       <div className="profile-card">
         <Avatar avatar={avatar} size="lg" />
         <p className="profile-name">{name}</p>
-        <p className="profile-email" dir="ltr">
-          {email}
-        </p>
       </div>
 
       <section aria-labelledby="today-title">
