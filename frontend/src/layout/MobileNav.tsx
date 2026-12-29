@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
+import { confirmLogout } from "../auth/confirmLogout";
 import { useAuth } from "../auth/useAuth";
 import { Avatar } from "../components/Avatar";
 import { Reveal } from "../components/Reveal";
@@ -45,7 +46,7 @@ export function MobileNav() {
                 {item.label}
               </Link>
             ))}
-            <button type="button" onClick={() => void logout()}>
+            <button type="button" onClick={() => void confirmLogout(logout)}>
               خروج
             </button>
           </nav>

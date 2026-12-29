@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router";
+import { confirmLogout } from "../auth/confirmLogout";
 import { useAuth } from "../auth/useAuth";
 import { BrandMark } from "../components/BrandMark";
 import { LogoutIcon } from "../components/icons";
@@ -33,7 +34,7 @@ export function Sidebar() {
         {ACCOUNT_NAV.map((entry) => (
           <NavItem key={entry.key} entry={entry} />
         ))}
-        <button type="button" className="nav-item" onClick={() => void logout()}>
+        <button type="button" className="nav-item" onClick={() => void confirmLogout(logout)}>
           <LogoutIcon />
           <span className="nav-label">خروج</span>
         </button>

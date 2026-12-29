@@ -79,7 +79,6 @@ export default function DashboardPage() {
 
       <ProfilePanel
         name={name}
-        email={user?.email ?? ""}
         avatar={user?.avatar ?? "female-1"}
         today={today}
         pillars={pillars}
