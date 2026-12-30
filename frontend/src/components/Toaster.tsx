@@ -2,17 +2,21 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { CloseButton } from "./CloseButton";
 import { Illustration } from "./Illustration";
-import { onToast, type ToastAction } from "./toast";
+import { onToast, type ToastAction, type ToastTone } from "./toast";
 import "./toast.css";
 
 const VISIBLE_MS = 3000;
 // A toast with a link needs time to be read and clicked.
-const ACTION_VISIBLE_MS = 8000;
+const ACTION_VISIBLE_MS = 6000;
 // Matches the exit transition in toast.css.
 const EXIT_MS = 400;
 
+const visibleMs = (action?: ToastAction) => (action ? ACTION_VISIBLE_MS : VISIBLE_MS);
+
 export function Toaster() {
-  const [toast, setToast] = useState<{ id: number; message: string; action?: ToastAction } | null>(null);
+  const [toast, setToast] = useState<{ id: number; message: string; action?: ToastAction; tone: ToastTone } | null>(
+    null,
+  );
   // Hover and keyboard focus keep a toast with a link on screen.
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -23,11 +27,11 @@ export function Toaster() {
 
   useEffect(
     () =>
-      onToast((message, action) => {
+      onToast((message, action, tone) => {
         setHovered(false);
         setFocused(false);
         setLeaving(false);
-        setToast({ id: Date.now(), message, action });
+        setToast({ id: Date.now(), message, action, tone });
       }),
     [],
   );
@@ -35,7 +39,7 @@ export function Toaster() {
   useEffect(() => {
     if (!toast || paused || leaving) return;
     if (clock.current.id !== toast.id) {
-      clock.current = { id: toast.id, left: toast.action ? ACTION_VISIBLE_MS : VISIBLE_MS };
+      clock.current = { id: toast.id, left: visibleMs(toast.action) };
     }
     const current = clock.current;
     const started = Date.now();
@@ -69,14 +73,14 @@ export function Toaster() {
             if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
           }}
         >
-          {toast.action && (
+          {toast.tone === "success" && (
             // A line around the box that runs out together with the toast's time.
-            <svg className="toast-ring" aria-hidden="true" style={{ "--toast-time": `${ACTION_VISIBLE_MS}ms` } as CSSProperties}>
+            <svg className="toast-ring" aria-hidden="true" style={{ "--toast-time": `${visibleMs(toast.action)}ms` } as CSSProperties}>
               <rect width="100%" height="100%" rx="24" pathLength="1" />
             </svg>
           )}
-          <Illustration mood="happy" />
-          <span>{toast.message}</span>
+          {toast.tone === "success" && <Illustration mood="happy" />}
+          <span className="toast-message">{toast.message}</span>
           {toast.action && (
             <>
               {"to" in toast.action ? (

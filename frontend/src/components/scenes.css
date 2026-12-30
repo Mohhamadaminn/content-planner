@@ -6,20 +6,6 @@
   pointer-events: none;
 }
 
-.stat-card-wide {
-  position: relative;
-}
-
-.stat-art {
-  position: absolute;
-  inset-inline-end: 24px;
-  bottom: 12px;
-  height: calc(100% - 24px);
-  max-width: 45%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
 .auth-art {
   width: 100%;
   max-width: 420px;

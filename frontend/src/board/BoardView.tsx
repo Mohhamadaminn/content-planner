@@ -162,7 +162,7 @@ export function BoardView({
                 key={status}
                 status={status}
                 cards={cards}
-                note={status === "Published" ? `${formatNumber(windowDays)} روز اخیر` : undefined}
+                note={status === "Published" ? `${formatNumber(windowDays)} روز` : undefined}
                 now={now}
                 dragDisabled={dragDisabled}
                 indicator={target?.status === status && status !== "Published" ? target.indicator : null}

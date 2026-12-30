@@ -1,38 +1,35 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../auth/useAuth";
+import { Avatar } from "../components/Avatar";
+import publishedArt from "../assets/illustrations/stat-published.svg";
 import { PlusIcon } from "../components/icons";
-import { fetchBoard, fetchCalendar, fetchIdeaCount, fetchPillars } from "../dashboard/api";
-import { BoardPreview } from "../dashboard/BoardPreview";
-import { GreetingCard } from "../dashboard/GreetingCard";
+import "../components/scenes.css";
+import { fetchBoard, fetchCalendar, fetchIdeaCount } from "../dashboard/api";
 import { MobileToday } from "../dashboard/MobileToday";
-import { ProfilePanel, TodayList } from "../dashboard/ProfilePanel";
 import { StatCards } from "../dashboard/StatCards";
+import { TodayList } from "../dashboard/TodayList";
+import { WeekStrip } from "../dashboard/WeekStrip";
 import { mapResource, useResource } from "../dashboard/useResource";
-import { boardStats, todayItems, weekPlan } from "../lib/dashboard";
-import { dayRange, formatDate, weekRange } from "../lib/dates";
+import { aheadRange, boardStats, todayItems } from "../lib/dashboard";
+import { dayRange, formatDate } from "../lib/dates";
 import { formatNumber } from "../lib/format";
 
 const loadRawIdeas = () => fetchIdeaCount("Raw");
-const loadIdeasUnderReview = () => fetchIdeaCount("UnderReview");
 
 export default function DashboardPage() {
   const { user } = useAuth();
 
-  // "Today" and "this week" are fixed when the page opens, in the browser's timezone.
+  // "Today" and the days after it are fixed when the page opens, in the browser's timezone.
   const [clock] = useState(() => {
     const now = new Date();
-    return { now, day: dayRange(now), week: weekRange(now) };
+    return { now, day: dayRange(now), ahead: aheadRange(now) };
   });
-  const loadCalendar = useCallback(() => fetchCalendar(clock.week), [clock]);
+  const loadCalendar = useCallback(() => fetchCalendar(clock.ahead), [clock]);
 
   const [board, retryBoard] = useResource(fetchBoard);
   const [calendar, retryCalendar] = useResource(loadCalendar);
   const [rawIdeas, retryRawIdeas] = useResource(loadRawIdeas);
-  const [ideasUnderReview] = useResource(loadIdeasUnderReview);
-  const [pillars, retryPillars] = useResource(fetchPillars);
-
-  const name = user?.full_name ?? "";
 
   const today = mapResource(calendar, (items) => todayItems(items, clock.day));
 
@@ -56,35 +53,38 @@ export default function DashboardPage() {
             <h1>داشبورد</h1>
             <p className="dashboard-date">{formatDate(clock.now)}</p>
           </div>
-          <Link to="/board?new=1" className="button button-primary">
-            <PlusIcon size={18} />
-            محتوای جدید
-          </Link>
+          <img className="header-art" src={publishedArt} alt="" />
+          <div className="dashboard-actions">
+            <Link to="/board?new=1" className="button button-primary">
+              <PlusIcon size={18} />
+              محتوای جدید
+            </Link>
+            {user && (
+              <Link to="/profile" className="dashboard-profile">
+                <Avatar avatar={user.avatar} size="sm" />
+                <span>{user.full_name}</span>
+              </Link>
+            )}
+          </div>
         </header>
 
-        <GreetingCard
-          name={name}
-          avatar={user?.avatar ?? "female-1"}
-          plan={mapResource(calendar, (items) => weekPlan(items, clock.now, clock.week))}
-          reviewIdeas={ideasUnderReview}
-        />
+        <section className="panel" aria-labelledby="today-title">
+          <div className="panel-header">
+            <h2 id="today-title">امروز</h2>
+            <Link className="panel-link" to="/calendar">
+              تقویم
+            </Link>
+          </div>
+          <TodayList state={today} onRetry={retryCalendar} />
+        </section>
         <StatCards
           stats={mapResource(board, boardStats)}
           rawIdeas={rawIdeas}
           onRetryBoard={retryBoard}
           onRetryIdeas={retryRawIdeas}
         />
-        <BoardPreview board={board} onRetry={retryBoard} />
+        <WeekStrip state={calendar} now={clock.now} onRetry={retryCalendar} />
       </div>
-
-      <ProfilePanel
-        name={name}
-        avatar={user?.avatar ?? "female-1"}
-        today={today}
-        pillars={pillars}
-        onRetryToday={retryCalendar}
-        onRetryPillars={retryPillars}
-      />
     </div>
   );
 }

@@ -1,11 +1,9 @@
 import type { BoardResponse, CalendarItem, ContentStatus } from "../api/types";
-import { isWithin, type DateRange } from "./dates";
+import { dayRange, isWithin, type DateRange } from "./dates";
 
 export interface BoardStats {
   ready: number;
   inProduction: number;
-  published: number;
-  publishedWindowDays: number;
 }
 
 const IN_PRODUCTION: ContentStatus[] = ["Scripting", "Production", "Editing"];
@@ -18,27 +16,30 @@ export function boardStats(board: BoardResponse): BoardStats {
   return {
     ready: count(["Ready"]),
     inProduction: count(IN_PRODUCTION),
-    published: count(["Published"]),
-    publishedWindowDays: board.published_window_days,
   };
 }
 
-export interface WeekPlan {
-  /** Contents that are not published yet and are planned inside the week. */
-  planned: number;
-  /** The same, from now until the end of the week. */
-  untilWeekEnd: number;
+export interface DayCount {
+  date: Date;
+  count: number;
 }
 
-export function weekPlan(items: CalendarItem[], now: Date, week: DateRange): WeekPlan {
-  const pending = items.filter(
-    (item) => item.status !== "Published" && isWithin(item.calendar_at, week),
-  );
-  const nowTime = now.getTime();
-  return {
-    planned: pending.length,
-    untilWeekEnd: pending.filter((item) => Date.parse(item.calendar_at) >= nowTime).length,
-  };
+/** The given day and the six after it, in the browser's timezone. */
+export function aheadRange(now: Date): DateRange {
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const day = now.getDate();
+  return { start: new Date(year, month, day), end: new Date(year, month, day + 7) };
+}
+
+/** How many calendar items fall on each day of aheadRange. */
+export function dayCounts(items: CalendarItem[], now: Date): DayCount[] {
+  const { start } = aheadRange(now);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index, 12);
+    const day = dayRange(date);
+    return { date, count: items.filter((item) => isWithin(item.calendar_at, day)).length };
+  });
 }
 
 export function todayItems(items: CalendarItem[], day: DateRange): CalendarItem[] {

@@ -102,6 +102,8 @@
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+  /* Long columns scroll inside themselves, so the page does not grow past the screen. */
+  max-height: max(360px, calc(100dvh - 240px));
   padding: 16px;
   border-radius: var(--radius-lg);
 }
@@ -134,8 +136,8 @@
 }
 
 .board-column-note {
-  margin: -4px 0 0;
-  font-size: 12px;
+  font-size: 11px;
+  white-space: nowrap;
   color: var(--color-text-muted);
 }
 
@@ -154,10 +156,18 @@
 
 .board-column-body {
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 12px;
-  min-height: 120px;
+  min-height: 0;
+  /* Room for focus and highlight outlines, which the scroll box would cut off. */
+  margin: -6px;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.board-column-body > * {
+  flex-shrink: 0;
 }
 
 /* Cards */
