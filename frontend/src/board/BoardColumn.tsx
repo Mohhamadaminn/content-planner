@@ -54,9 +54,9 @@ export function BoardColumn({
       <header className="board-column-head">
         <span className={`status-dot dot-${status.toLowerCase()}`} aria-hidden="true" />
         <h2>{statusLabel(status)}</h2>
+        {note && <span className="board-column-note">{note}</span>}
         <span className="board-column-count">{formatNumber(cards.length)}</span>
       </header>
-      {note && <p className="board-column-note">{note}</p>}
       <div className="board-column-body">
         {cards.map((card) => (
           <Fragment key={card.id}>

@@ -8,26 +8,37 @@
   z-index: 20;
 }
 
+/* One size for every message, with or without a button. */
 .toast {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 20px 8px 16px;
+  gap: 10px;
+  width: min(400px, 100%);
+  min-height: 60px;
+  padding: 6px 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
   box-shadow: 0 12px 28px rgb(31 42 68 / 0.18);
+  font-size: 13px;
   font-weight: 700;
 }
 
+.toast-message {
+  flex: 1;
+  min-width: 0;
+}
+
 .toast.has-action {
-  position: relative;
-  flex-wrap: wrap;
-  justify-content: center;
   pointer-events: auto;
 }
 
 .toast.has-action .button {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
   text-decoration: none;
 }
 
@@ -79,7 +90,8 @@
 }
 
 .toast .art {
-  width: 72px;
+  flex-shrink: 0;
+  width: 44px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -105,4 +117,10 @@
       translate: 0 12px;
     }
   }
+}
+
+.toast .close-button {
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
 }

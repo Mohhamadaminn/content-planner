@@ -3,8 +3,7 @@
 }
 
 @media (max-width: 760px) {
-  .dashboard > .dashboard-main,
-  .dashboard > .profile-panel {
+  .dashboard > .dashboard-main {
     display: none;
   }
 

@@ -40,7 +40,7 @@ export function useNextStep(
           onClick: () => {
             // Undo only this step: not a later move, and not after the board was left.
             if (statusOf(card.id) === step.to) move(card.id, from, Math.max(fromIndex, 0));
-            else showToast("برگرداندن ممکن نشد. کارت را در برد جابه‌جا کن.");
+            else showToast("برگرداندن ممکن نشد. کارت را در برد جابه‌جا کن.", undefined, "error");
           },
         });
       },

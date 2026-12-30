@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BoardCard, BoardResponse, CalendarItem, ContentStatus } from "../api/types";
-import { boardStats, todayItems, weekPlan } from "./dashboard";
-import { dayRange, weekRange } from "./dates";
+import { aheadRange, boardStats, dayCounts, todayItems } from "./dashboard";
+import { dayRange } from "./dates";
 
 const PILLAR = { id: 1, title: "P", color: "", is_deleted: false };
 
@@ -41,8 +41,6 @@ describe("boardStats", () => {
     expect(boardStats(board)).toEqual({
       ready: 3,
       inProduction: 4,
-      published: 1,
-      publishedWindowDays: 30,
     });
   });
 
@@ -51,30 +49,7 @@ describe("boardStats", () => {
     expect(boardStats(empty)).toEqual({
       ready: 0,
       inProduction: 0,
-      published: 0,
-      publishedWindowDays: 30,
     });
-  });
-});
-
-describe("weekPlan", () => {
-  const now = new Date(2026, 11, 23, 12, 0); // Wednesday noon
-  const week = weekRange(now); // 19 Dec (Sat) to 26 Dec (Sat)
-
-  it("counts unpublished contents planned in the week, and those still ahead", () => {
-    const items = [
-      item(1, "Planning", new Date(2026, 11, 20, 10)), // earlier this week
-      item(2, "Scripting", new Date(2026, 11, 24, 9)),
-      item(3, "Ready", new Date(2026, 11, 25, 23, 59)), // last minute of the week
-      item(4, "Published", new Date(2026, 11, 22, 9)), // already out: not counted
-      item(5, "Planning", new Date(2026, 11, 26, 0, 0)), // next week
-    ];
-
-    expect(weekPlan(items, now, week)).toEqual({ planned: 3, untilWeekEnd: 2 });
-  });
-
-  it("is zero without items", () => {
-    expect(weekPlan([], now, week)).toEqual({ planned: 0, untilWeekEnd: 0 });
   });
 });
 
@@ -89,5 +64,27 @@ describe("todayItems", () => {
     ];
 
     expect(todayItems(items, day).map((entry) => entry.id)).toEqual([2, 3]);
+  });
+});
+
+describe("dayCounts", () => {
+  const now = new Date(2026, 11, 30, 18, 0);
+
+  it("covers today and the six days after it, across a year boundary", () => {
+    const { start, end } = aheadRange(now);
+    expect(start).toEqual(new Date(2026, 11, 30));
+    expect(end).toEqual(new Date(2027, 0, 6));
+  });
+
+  it("counts the items of each local day", () => {
+    const items = [
+      item(1, "Planning", new Date(2026, 11, 29, 23, 59)), // yesterday: not counted
+      item(2, "Published", new Date(2026, 11, 30, 0, 0)),
+      item(3, "Ready", new Date(2026, 11, 30, 23, 59)),
+      item(4, "Planning", new Date(2027, 0, 5, 12)),
+      item(5, "Planning", new Date(2027, 0, 6, 0, 0)), // after the range
+    ];
+
+    expect(dayCounts(items, now).map((day) => day.count)).toEqual([2, 0, 0, 0, 0, 0, 1]);
   });
 });

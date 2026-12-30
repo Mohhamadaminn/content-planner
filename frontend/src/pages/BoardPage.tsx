@@ -49,7 +49,7 @@ export default function BoardPage() {
       card.setAttribute("data-highlight", "");
       setTimeout(() => card.removeAttribute("data-highlight"), 4000);
     } else {
-      showToast("این محتوا روی برد پیدا نشد.");
+      showToast("این محتوا روی برد پیدا نشد.", undefined, "error");
     }
     // Used once, so that a reload does not highlight it again.
     setSearchParams(
